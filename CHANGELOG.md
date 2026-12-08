@@ -8,6 +8,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `SzInstallLocations.findLocations()` rejected Senzing builds that do
+  not ship `defaultGNRCP.config`. Senzing 4.6.0 stopped shipping a
+  comparison-parameter override file — the native library uses its own
+  defaults — but 4.0.3 still required it, so discovery failed the same
+  way it did for `cfgVariant.json` before 4.0.3:
+
+  ```text
+  Senzing config directory appears invalid: /etc/opt/senzing
+      defaultGNRCP.config was not found in config directory
+  ```
+
+  The required list is now `customGn.txt`, `customSn.txt` and
+  `customOn.txt`. This matches `sz-sdk-java`'s `InstallLocations`,
+  which made the same change in that repository's PR #418; these two
+  classes drifting apart is what produced both this defect and the one
+  4.0.3 fixed.
+
+### Added
+
+- `findLocationsAcceptsRealSenzingInstalls`, which validates discovery
+  against REAL Senzing installations rather than a synthetic fixture.
+  Every other test in that class builds its fixture from the required
+  list itself, so they verify the validation mechanism while following
+  whatever the list says — none of them can tell a list that matches
+  Senzing from one that does not, which is how two releases shipped
+  with a stale list.
+
+  Point it at installations with the `senzing.test.install.roots`
+  system property or the `SENZING_TEST_INSTALL_ROOTS` environment
+  variable, as a path-separator-delimited list of installation roots
+  or directories containing them; `SENZING_PATH` is used when neither
+  is set. It skips when no installation is found, which is the normal
+  outcome in this project's CI.
+
+  Its reach is limited to the builds it can see: run against six local
+  installations it flags the `cfgVariant.json` regression on three of
+  them, naming each build version, but it does NOT flag the
+  `defaultGNRCP.config` one, because every one of those installations
+  still ships that file. It catches a stale list only where an
+  installation actually lacks a required file.
+
 ## [4.0.3] - 2026-11-16
 
 Bug-fix release. One defect, and it blocks consumers outright on
