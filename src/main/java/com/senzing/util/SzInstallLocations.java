@@ -18,18 +18,22 @@ public class SzInstallLocations
      * considered valid. Each may be satisfied from either the config directory
      * or the support directory.
      *
-     * <p>Senzing 4.5.0 stopped installing {@code cfgVariant.json}, which
-     * was previously the file checked here, because it is now compiled into the
-     * native library. These four remain installed.
+     * <p>This list shrinks as Senzing stops shipping files, and every entry is
+     * a liability: requiring a file that a later build drops rejects a
+     * perfectly good installation. {@code cfgVariant.json} went first, in
+     * 4.5.0, compiled into the native library instead. {@code
+     * defaultGNRCP.config} followed, in 4.6.0, which no longer ships a
+     * comparison-parameter override file because the native library uses its
+     * own defaults. Only add an entry here if Senzing confirms the file is
+     * installed by every supported version.
      *
      * <p>Package-private rather than private so the tests assert against this
      * list instead of a copy of it. It is deliberately not public: it is an
      * implementation detail of the validation rather than part of this class's
      * API.
      */
-    static final String[] REQUIRED_CONFIG_FILES = {
-        "defaultGNRCP.config", "customGn.txt", "customSn.txt", "customOn.txt"
-    };
+    static final String[] REQUIRED_CONFIG_FILES
+        = { "customGn.txt", "customSn.txt", "customOn.txt" };
 
     /**
      * The installation location.

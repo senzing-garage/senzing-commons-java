@@ -11,11 +11,16 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -23,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Tests for {@link SzInstallLocations}.
@@ -569,6 +575,139 @@ public class SzInstallLocationsTest
     }
 
     /**
+     * Validates {@link SzInstallLocations#findLocations()} against REAL Senzing
+     * installations, so a required-file list that has fallen behind what
+     * Senzing actually ships is caught here rather than by a consumer's build.
+     *
+     * <p>This is the only test in this class that can catch that. Every other
+     * one builds its fixture from {@link
+     * SzInstallLocations#REQUIRED_CONFIG_FILES}, so they verify the validation
+     * MECHANISM while following whatever the list says. They cannot tell a list
+     * that matches Senzing from one that does not. Twice now the list has been
+     * wrong and a release shipped before anyone noticed: {@code
+     * cfgVariant.json} was dropped by Senzing 4.5.0, and {@code
+     * defaultGNRCP.config} by 4.6.0.
+     *
+     * <p>Point it at installations with either the {@code
+     * senzing.test.install.roots} system property or the {@code
+     * SENZING_TEST_INSTALL_ROOTS} environment variable, as a
+     * {@link File#pathSeparator}-delimited list. Each entry may be an
+     * installation root (one holding {@code er/}) or a directory CONTAINING
+     * several, which is the usual layout for a tree of SDK releases. If neither
+     * is set, {@code SENZING_PATH} is used when present.
+     *
+     * <p>The test SKIPS when no installation is found, which is the normal
+     * outcome in CI -- this project's workflows do not install Senzing. It is
+     * meant to run on a developer machine, or in a pipeline that does have one,
+     * before a release goes out.
+     */
+    @Test
+    public void findLocationsAcceptsRealSenzingInstalls()
+        throws Exception
+    {
+        List<File> installs = discoverRealInstalls();
+        assumeTrue(
+            !installs.isEmpty(),
+            "No Senzing installation found. Set senzing.test.install.roots "
+            + "or SENZING_TEST_INSTALL_ROOTS to a " + File.pathSeparator
+            + "-delimited list of installation roots "
+            + "(or directories containing them) to run this check.");
+
+        List<String> failures = new LinkedList<>();
+        for (File root : installs) {
+            System.setProperty("senzing.path", root.getCanonicalPath());
+            try {
+                SzInstallLocations locations
+                    = SzInstallLocations.findLocations();
+                if (locations.getConfigDirectory() == null) {
+                    failures.add(describeInstall(root)
+                                 + ": no config directory resolved");
+                }
+            } catch (Exception e) {
+                String detail = e.getMessage();
+                if (detail != null) {
+                    detail = detail.split("\n")[0];
+                }
+                failures.add(describeInstall(root) + ": " + detail);
+            } finally {
+                System.clearProperty("senzing.path");
+            }
+        }
+
+        assertTrue(
+            failures.isEmpty(),
+            "findLocations() rejected " + failures.size() + " of "
+            + installs.size() + " real Senzing installation(s). The required "
+            + "config file list is probably out of step with what Senzing "
+            + "ships:\n    " + String.join("\n    ", failures));
+    }
+
+    /**
+     * Returns every Senzing installation discoverable from the configured
+     * roots. An entry that is itself an installation is taken as one; otherwise
+     * its immediate subdirectories are scanned. A directory counts as an
+     * installation when it holds an {@code er} subdirectory.
+     *
+     * @return The installations found, possibly empty.
+     */
+    private static List<File> discoverRealInstalls()
+    {
+        String configured = System.getProperty("senzing.test.install.roots");
+        if (configured == null || configured.isBlank()) {
+            configured = System.getenv("SENZING_TEST_INSTALL_ROOTS");
+        }
+        if (configured == null || configured.isBlank()) {
+            configured = System.getenv("SENZING_PATH");
+        }
+        List<File> found = new LinkedList<>();
+        if (configured == null || configured.isBlank()) return found;
+        for (String part : configured.split(File.pathSeparator)) {
+            File entry = new File(part.trim());
+            if (!entry.isDirectory()) continue;
+            if (new File(entry, "er").isDirectory()) {
+                found.add(entry);
+                continue;
+            }
+            File[] children = entry.listFiles(File::isDirectory);
+            if (children == null) continue;
+            for (File child : children) {
+                if (new File(child, "er").isDirectory()) {
+                    found.add(child);
+                }
+            }
+        }
+        return found;
+    }
+
+    /**
+     * Describes an installation for a failure message, naming its build version
+     * when one can be read so the report says WHICH build broke.
+     *
+     * @param root The installation root.
+     *
+     * @return A short description.
+     */
+    private static String describeInstall(File root)
+    {
+        File versionFile
+            = new File(new File(root, "er"), "szBuildVersion.json");
+        if (versionFile.isFile()) {
+            try {
+                String text = Files.readString(versionFile.toPath());
+                Matcher matcher
+                    = Pattern.compile("\"BUILD_VERSION\"\\s*:\\s*\"([^\"]+)\"")
+                             .matcher(text);
+                if (matcher.find()) {
+                    return matcher.group(1) + " (" + root.getName() + ")";
+                }
+            } catch (IOException ignored) {
+                // fall through to the directory name
+            }
+        }
+        return root.getName();
+    }
+
+    /**
      * Pins the CONTENTS of
      * {@link SzInstallLocations#REQUIRED_CONFIG_FILES}.
      *
@@ -587,22 +726,25 @@ public class SzInstallLocationsTest
     public void requiredConfigFilesAreTheExpectedFiles()
     {
         assertArrayEquals(
-            new String[] {
-                "defaultGNRCP.config", "customGn.txt", "customSn.txt",
-                "customOn.txt"
-            },
+            new String[] { "customGn.txt", "customSn.txt", "customOn.txt" },
             SzInstallLocations.REQUIRED_CONFIG_FILES,
             "The required config file list changed. If Senzing changed "
             + "what it installs this is correct, but update the "
             + "CHANGELOG and confirm the new list with Senzing first.");
 
-        for (String fileName : SzInstallLocations.REQUIRED_CONFIG_FILES) {
-            assertNotEquals(
-                "cfgVariant.json",
-                fileName,
-                "cfgVariant.json must not be required again -- Senzing "
-                + "4.5.0 compiles it into the native library rather "
-                + "than installing it.");
+        // Files Senzing has stopped shipping. Requiring one again would
+        // reject a valid installation, which is how both of these were
+        // found -- each only after a release had gone out.
+        for (String withdrawn
+                : new String[] { "cfgVariant.json", "defaultGNRCP.config" })
+        {
+            for (String fileName : SzInstallLocations.REQUIRED_CONFIG_FILES) {
+                assertNotEquals(
+                    withdrawn,
+                    fileName,
+                    withdrawn + " must not be required again -- Senzing no "
+                    + "longer installs it.");
+            }
         }
     }
 
