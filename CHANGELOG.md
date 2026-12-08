@@ -8,13 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.4] - 2026-12-08
+
+Forward-compatibility release, ahead of Senzing 4.6.0. SemVer PATCH:
+no public API change.
+
+**4.0.3 is not broken against any released Senzing.** It accepts
+4.4.3 and 4.5.0, which are the shipped versions today. What changes
+is the upcoming 4.6.0: its staging builds have stopped shipping
+`defaultGNRCP.config`, and 4.0.3 would reject them. This release gets
+ahead of that rather than waiting for the Senzing release to break
+installations in the field, as happened with `cfgVariant.json` before
+4.0.3.
+
 ### Fixed
 
-- `SzInstallLocations.findLocations()` rejected Senzing builds that do
-  not ship `defaultGNRCP.config`. Senzing 4.6.0 stopped shipping a
-  comparison-parameter override file — the native library uses its own
-  defaults — but 4.0.3 still required it, so discovery failed the same
-  way it did for `cfgVariant.json` before 4.0.3:
+- `SzInstallLocations.findLocations()` no longer requires
+  `defaultGNRCP.config`. Senzing 4.6.0 no longer ships a
+  comparison-parameter override file — the native library uses its
+  own defaults — so requiring it would reject a valid installation:
 
   ```text
   Senzing config directory appears invalid: /etc/opt/senzing
@@ -23,33 +35,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
   The required list is now `customGn.txt`, `customSn.txt` and
   `customOn.txt`. This matches `sz-sdk-java`'s `InstallLocations`,
-  which made the same change in that repository's PR #418; these two
-  classes drifting apart is what produced both this defect and the one
-  4.0.3 fixed.
+  which made the same change in that repository's PR #418. These two
+  classes drifting apart is what produced both this and the defect
+  4.0.3 fixed, so they are now deliberately kept in step.
+
+  Verified against real installations: 4.0.3 accepts production
+  `4.5.0.26320` and rejects staging `4.6.0.26342`; this release
+  accepts both.
+
+  Note that the build number matters, not the version. `4.6.0.26319`
+  still ships `defaultGNRCP.config`; `4.6.0.26342` does not. Two
+  builds of the same `VERSION` differ, so a version string is not
+  enough to reason about what an installation contains.
 
 ### Added
 
-- `findLocationsAcceptsRealSenzingInstalls`, which validates discovery
+- `findLocationsAcceptsRealSenzingInstalls` validates discovery
   against REAL Senzing installations rather than a synthetic fixture.
   Every other test in that class builds its fixture from the required
   list itself, so they verify the validation mechanism while following
-  whatever the list says — none of them can tell a list that matches
-  Senzing from one that does not, which is how two releases shipped
-  with a stale list.
+  whatever the list says — none can tell a list that matches Senzing
+  from one that does not, which is how the `cfgVariant.json` defect
+  reached a release.
 
   Point it at installations with the `senzing.test.install.roots`
   system property or the `SENZING_TEST_INSTALL_ROOTS` environment
   variable, as a path-separator-delimited list of installation roots
   or directories containing them; `SENZING_PATH` is used when neither
-  is set. It skips when no installation is found, which is the normal
-  outcome in this project's CI.
+  is set. It skips when none is found.
 
-  Its reach is limited to the builds it can see: run against six local
-  installations it flags the `cfgVariant.json` regression on three of
-  them, naming each build version, but it does NOT flag the
-  `defaultGNRCP.config` one, because every one of those installations
-  still ships that file. It catches a stale list only where an
-  installation actually lacks a required file.
+  It catches a stale list only where a visible installation actually
+  lacks a required file, so its reach depends on which builds are
+  available. Against a production and a staging install it fails on
+  the staging one and names the build version. It skips in this
+  project's CI, which installs no Senzing SDK and runs no Maven at
+  all — tracked as
+  [#260](https://github.com/senzing-garage/senzing-commons-java/issues/260).
+
+### Changed
+
+- Runtime dependency bump (propagates to consumers via transitive
+  resolution):
+  - `org.xerial:sqlite-jdbc` 3.53.4.0 → 3.54.1.0.
+- Test dependency bumps (do not propagate — recorded for `pom.xml`
+  auditability):
+  - `io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8`
+    18.6.0 → 18.7.0.
+  - `io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8`
+    18.6.0 → 18.7.0.
 
 ## [4.0.3] - 2026-11-16
 
