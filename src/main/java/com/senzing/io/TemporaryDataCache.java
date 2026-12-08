@@ -547,20 +547,20 @@ public class TemporaryDataCache
                     }
                     File directory = owner.directory;
                     String baseFileName = owner.baseFileName;
-                    String fileName = baseFileName + "-" + this.partIndex
-                        + ".dat";
+                    String fileName
+                        = baseFileName + "-" + this.partIndex + ".dat";
 
                     Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
-                    cipher.init(Cipher.ENCRYPT_MODE, owner.keySpec,
-                                owner.ivSpec);
+                    cipher.init(Cipher.ENCRYPT_MODE,
+                                owner.keySpec, owner.ivSpec);
 
                     this.currentOffset = this.totalWriteCount;
                     this.currentWriteCount = 0;
                     this.lastWriteTime = System.nanoTime();
                     this.currentFile = new File(directory, fileName);
                     this.currentFOS = new FileOutputStream(this.currentFile);
-                    this.currentCOS = new CipherOutputStream(this.currentFOS,
-                                                             cipher);
+                    this.currentCOS
+                        = new CipherOutputStream(this.currentFOS, cipher);
                     this.currentGOS = new GZIPOutputStream(this.currentCOS,
                                                            gzSize, syncFlush);
 
@@ -656,8 +656,8 @@ public class TemporaryDataCache
                         {
                             // calculate the duration from nanoseconds to
                             // milliseconds
-                            long duration = (now - this.lastWriteTime)
-                                / 1000000L;
+                            long duration
+                                = (now - this.lastWriteTime) / 1000000L;
 
                             // check if the duration exceeds the timeout
                             if (duration >= FILE_PART_TIMEOUT) {
@@ -885,8 +885,8 @@ public class TemporaryDataCache
                 // check if the remaining number of bytes in the file is less
                 // than
                 // the remaining number to skip
-                long remaining = this.currentFilePart.length
-                    - this.currentOffset;
+                long remaining
+                    = this.currentFilePart.length - this.currentOffset;
                 if (remainingSkip < remaining) {
                     long skipped = this.currentIS.skip(remainingSkip);
                     totalSkipped += skipped;
@@ -927,15 +927,15 @@ public class TemporaryDataCache
                 cipher.init(Cipher.DECRYPT_MODE, owner.keySpec, owner.ivSpec);
 
                 synchronized (owner.fileParts) {
-                    this.currentFilePart = owner.fileParts.get(
-                        this.currentFileIndex);
+                    this.currentFilePart
+                        = owner.fileParts.get(this.currentFileIndex);
 
                     // dump the contents of the file part
                     if (isDebugLogging()) {
                         File filePart = this.currentFilePart.file;
                         Cipher tmpCipher = Cipher.getInstance(CIPHER_ALGORITHM);
-                        tmpCipher.init(Cipher.DECRYPT_MODE, owner.keySpec,
-                                       owner.ivSpec);
+                        tmpCipher.init(Cipher.DECRYPT_MODE,
+                                       owner.keySpec, owner.ivSpec);
                         try (FileInputStream fis
                                  = new FileInputStream(filePart);
                              CipherInputStream cis
@@ -969,8 +969,8 @@ public class TemporaryDataCache
                         new FileInputStream(this.currentFilePart.file), 8192);
 
                     try {
-                        this.currentIS = new CipherInputStream(this.currentIS,
-                                                               cipher);
+                        this.currentIS
+                            = new CipherInputStream(this.currentIS, cipher);
                         this.currentIS = new GZIPInputStream(this.currentIS);
                     } catch (IOException e) {
                         this.currentIS.close();
@@ -1054,8 +1054,8 @@ public class TemporaryDataCache
             if (byteRead < 0L) {
                 throw new IOException(
                     "Unexpected EOF from backing input stream.  offset=[ "
-                        + this.currentOffset + " ], fileSize=[ "
-                        + this.currentFilePart.length + " ]");
+                    + this.currentOffset + " ], fileSize=[ "
+                    + this.currentFilePart.length + " ]");
             }
             this.currentOffset++;
 

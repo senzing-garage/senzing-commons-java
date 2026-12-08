@@ -2206,8 +2206,8 @@ public class JsonUtilities
 
                     for (Map.Entry entry : jsonObject.entrySet()) {
                         String key = (String) entry.getKey();
-                        Object value = normalizeJsonValue(
-                            (JsonValue) entry.getValue());
+                        Object value
+                            = normalizeJsonValue((JsonValue) entry.getValue());
                         result.put(key, value);
                     }
                     return result;
@@ -2215,7 +2215,7 @@ public class JsonUtilities
             default:
                 throw new IllegalStateException(
                     "Unrecognized JsonValue.ValueType: "
-                        + jsonValue.getValueType());
+                    + jsonValue.getValueType());
         }
     }
 
@@ -2503,8 +2503,8 @@ public class JsonUtilities
                      && Modifier.isStatic(modifiers)))
                 {
                     method = methodMap.get(Instant.class);
-                    Instant instant = (Instant) method.invoke(null, source,
-                                                              locator, null);
+                    Instant instant
+                        = (Instant) method.invoke(null, source, locator, null);
                     if (instant == null) return defaultValue;
                     return (T) fromMethod.invoke(null, instant);
                 }

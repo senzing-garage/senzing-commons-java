@@ -181,7 +181,7 @@ public class ChunkedEncodingInputStream extends FilterInputStream
                 if (readByte != ((int) '\n')) {
                     throw new IOException(
                         "Bad chunked encoding.  Encountered CR "
-                            + "without subsequent LF: " + sb);
+                        + "without subsequent LF: " + sb);
                 }
 
                 // we should have the chunk size so break here
@@ -211,8 +211,8 @@ public class ChunkedEncodingInputStream extends FilterInputStream
         // get the chunk line
         String chunkLine = sb.toString();
         int index = chunkLine.indexOf(';');
-        String chunkSize = (index <= 0)
-            ? chunkLine : chunkLine.substring(0, index);
+        String chunkSize
+            = (index <= 0) ? chunkLine : chunkLine.substring(0, index);
         int readCount = Integer.parseInt(chunkSize, 16);
 
         // check if final chunk was received
@@ -229,12 +229,8 @@ public class ChunkedEncodingInputStream extends FilterInputStream
                 this.eof = true;
                 throw new IOException(
                     "Bad chunked encoding.  Unexpected EOF while reading chunk "
-                        + "of size "
-                        + readCount
-                        + " (only "
-                        + chunkBytes.length
-                        + " read): "
-                        + chunkLine);
+                    + "of size " + readCount + " (only " + chunkBytes.length
+                    + " read): " + chunkLine);
             }
         }
 
@@ -243,29 +239,27 @@ public class ChunkedEncodingInputStream extends FilterInputStream
         if (trailerByte < 0) {
             throw new IOException(
                 "Bad chunked encoding.  EOF prior to trailing CR "
-                    + "following chunk: "
-                    + Integer.toString(readCount, 16).toUpperCase());
+                + "following chunk: "
+                + Integer.toString(readCount, 16).toUpperCase());
         }
         if (trailerByte != '\r') {
             throw new IOException(
                 "Bad chunked encoding.  Expected trailing CR following chunk ("
-                    + Integer.toString(readCount, 16).toUpperCase()
-                    + "), but got code point: "
-                    + trailerByte);
+                + Integer.toString(readCount, 16).toUpperCase()
+                + "), but got code point: " + trailerByte);
         }
         trailerByte = this.in.read();
         if (trailerByte < 0) {
             throw new IOException(
                 "Bad chunked encoding.  EOF prior to trailing LF "
-                    + "following chunk: "
-                    + Integer.toString(readCount, 16).toUpperCase());
+                + "following chunk: "
+                + Integer.toString(readCount, 16).toUpperCase());
         }
         if (trailerByte != '\n') {
             throw new IOException(
                 "Bad chunked encoding.  Expected trailing LF following chunk ("
-                    + Integer.toString(readCount, 16).toUpperCase()
-                    + "), but got code point: "
-                    + trailerByte);
+                + Integer.toString(readCount, 16).toUpperCase()
+                + "), but got code point: " + trailerByte);
         }
 
         // create the next chunk stream

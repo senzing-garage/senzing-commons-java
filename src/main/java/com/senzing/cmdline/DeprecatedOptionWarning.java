@@ -50,9 +50,9 @@ public class DeprecatedOptionWarning implements SpecifiedOption
         if (!option.isDeprecated()) {
             throw new IllegalArgumentException(
                 "The specified CommandLineOption is not deprecated: " + option
-                    + " (source=[ " + source
-                    + " ], specifier=[ " + specifier
-                    + " ])");
+                + " (source=[ " + source
+                + " ], specifier=[ " + specifier
+                + " ])");
         }
         this.source = source;
         this.specifier = specifier;
@@ -73,7 +73,8 @@ public class DeprecatedOptionWarning implements SpecifiedOption
      */
     public DeprecatedOptionWarning(SpecifiedOption specifiedOption)
     {
-        this(specifiedOption.getSource(), specifiedOption.getOption(),
+        this(specifiedOption.getSource(),
+             specifiedOption.getOption(),
              specifiedOption.getSpecifier());
     }
 

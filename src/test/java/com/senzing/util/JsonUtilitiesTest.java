@@ -2344,8 +2344,8 @@ public class JsonUtilitiesTest
                 + " ]");
         } catch (Exception e) {
             e.printStackTrace();
-            fail(
-                "Unexpected failure.  jsonObject=[ " + jsonObject + " ]: " + e);
+            fail("Unexpected failure.  jsonObject=[ " + jsonObject
+                 + " ]: " + e);
         }
     }
 
@@ -2388,8 +2388,8 @@ public class JsonUtilitiesTest
                 + " ]");
         } catch (Exception e) {
             e.printStackTrace();
-            fail(
-                "Unexpected failure.  jsonObject=[ " + jsonObject + " ]: " + e);
+            fail("Unexpected failure.  jsonObject=[ " + jsonObject
+                 + " ]: " + e);
         }
     }
 
@@ -2432,8 +2432,8 @@ public class JsonUtilitiesTest
                 + " ]");
         } catch (Exception e) {
             e.printStackTrace();
-            fail(
-                "Unexpected failure.  jsonObject=[ " + jsonObject + " ]: " + e);
+            fail("Unexpected failure.  jsonObject=[ " + jsonObject
+                 + " ]: " + e);
         }
     }
 
@@ -2476,8 +2476,8 @@ public class JsonUtilitiesTest
                 + " ]");
         } catch (Exception e) {
             e.printStackTrace();
-            fail(
-                "Unexpected failure.  jsonObject=[ " + jsonObject + " ]: " + e);
+            fail("Unexpected failure.  jsonObject=[ " + jsonObject
+                 + " ]: " + e);
         }
     }
 
@@ -2520,8 +2520,8 @@ public class JsonUtilitiesTest
                 + " ]");
         } catch (Exception e) {
             e.printStackTrace();
-            fail(
-                "Unexpected failure.  jsonObject=[ " + jsonObject + " ]: " + e);
+            fail("Unexpected failure.  jsonObject=[ " + jsonObject
+                 + " ]: " + e);
         }
     }
 
@@ -2564,8 +2564,8 @@ public class JsonUtilitiesTest
                 + " ]");
         } catch (Exception e) {
             e.printStackTrace();
-            fail(
-                "Unexpected failure.  jsonObject=[ " + jsonObject + " ]: " + e);
+            fail("Unexpected failure.  jsonObject=[ " + jsonObject
+                 + " ]: " + e);
         }
     }
 
@@ -2608,8 +2608,8 @@ public class JsonUtilitiesTest
                 + " ]");
         } catch (Exception e) {
             e.printStackTrace();
-            fail(
-                "Unexpected failure.  jsonObject=[ " + jsonObject + " ]: " + e);
+            fail("Unexpected failure.  jsonObject=[ " + jsonObject
+                 + " ]: " + e);
         }
     }
 
@@ -2666,8 +2666,8 @@ public class JsonUtilitiesTest
                 + " ]");
         } catch (Exception e) {
             e.printStackTrace();
-            fail(
-                "Unexpected failure.  jsonObject=[ " + jsonObject + " ]: " + e);
+            fail("Unexpected failure.  jsonObject=[ " + jsonObject
+                 + " ]: " + e);
         }
     }
 
@@ -3455,8 +3455,8 @@ public class JsonUtilitiesTest
             builder.add("num", 10L);
             JsonObject expected = builder.build();
 
-            JsonObject actual = toJsonObject("foo", "bar", "phoo", true, "num",
-                                             10L);
+            JsonObject actual = toJsonObject("foo", "bar", "phoo",
+                                             true, "num", 10L);
 
             assertEquals(
                 expected,
@@ -4133,8 +4133,8 @@ public class JsonUtilitiesTest
 
             // parse it back to account for precision loss due to JSON date
             // format
-            instant = Instant.from(
-                JsonUtilities.DATE_TIME_FORMATTER.parse(text));
+            instant
+                = Instant.from(JsonUtilities.DATE_TIME_FORMATTER.parse(text));
 
             // generate a distinct property key
             String key = TextUtilities.randomAlphabeticText(3, 8);
@@ -4288,8 +4288,8 @@ public class JsonUtilitiesTest
 
             // parse it back as an instant to account for lot precision
             // from the JSON date formatting
-            instant = Instant.from(
-                JsonUtilities.DATE_TIME_FORMATTER.parse(text));
+            instant
+                = Instant.from(JsonUtilities.DATE_TIME_FORMATTER.parse(text));
 
             // pick an array index between 2 and 4
             int arrayIndex = (index % 3) + 2;

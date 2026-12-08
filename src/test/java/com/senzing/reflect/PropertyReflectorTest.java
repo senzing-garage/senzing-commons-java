@@ -356,8 +356,8 @@ public class PropertyReflectorTest
 
         Rectangle rectangle = newRectangle();
 
-        PropertyReflector<Rectangle> propRef = PropertyReflector.getInstance(
-            Rectangle.class);
+        PropertyReflector<Rectangle> propRef
+            = PropertyReflector.getInstance(Rectangle.class);
 
         Class illegalArg = IllegalArgumentException.class;
 
@@ -383,8 +383,8 @@ public class PropertyReflectorTest
       Class expectedFailure)
     {
         try {
-            Object result = propertyReflector.getPropertyValue(target,
-                                                               propertyKey);
+            Object result
+                = propertyReflector.getPropertyValue(target, propertyKey);
 
             // check if an exception was expected
             if (expectedFailure != null) {
@@ -431,8 +431,8 @@ public class PropertyReflectorTest
 
         Rectangle rectangle = new Rectangle(10.0, 20.0);
 
-        PropertyReflector<Rectangle> propRef = PropertyReflector.getInstance(
-            Rectangle.class);
+        PropertyReflector<Rectangle> propRef
+            = PropertyReflector.getInstance(Rectangle.class);
 
         Class illegalArg = IllegalArgumentException.class;
         Class unsupported = UnsupportedOperationException.class;
@@ -486,8 +486,8 @@ public class PropertyReflectorTest
                      + expectedFailure.getName());
             }
 
-            Object result = propertyReflector.getPropertyValue(target,
-                                                               propertyKey);
+            Object result
+                = propertyReflector.getPropertyValue(target, propertyKey);
 
             /*
        * // COMMENT THIS OUT SINCE WE ARE NOT DOING NUMERIC CONVERSIONS SINCE
@@ -815,8 +815,8 @@ public class PropertyReflectorTest
     @Test
     public void isPrefixBooleanMethodsAreRecognizedAsAccessors()
     {
-        PropertyReflector<BoolBean> reflector = PropertyReflector.getInstance(
-            BoolBean.class);
+        PropertyReflector<BoolBean> reflector
+            = PropertyReflector.getInstance(BoolBean.class);
         Set<String> accessors = reflector.getAccessors().keySet();
         assertTrue(accessors.contains("done"),
                    "isDone() must be recognized as accessor for 'done'");
@@ -855,8 +855,8 @@ public class PropertyReflectorTest
     @Test
     public void setPropertyValueThrowsUnsupportedForReadOnlyProperty()
     {
-        PropertyReflector<Address> reflector = PropertyReflector.getInstance(
-            Address.class);
+        PropertyReflector<Address> reflector
+            = PropertyReflector.getInstance(Address.class);
         Address addr = new Address("a", "b", "c", "d");
         assertThrows(UnsupportedOperationException.class,
                      () -> reflector.setPropertyValue(addr, "city", "X"));

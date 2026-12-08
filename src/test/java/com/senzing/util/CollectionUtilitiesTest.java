@@ -59,8 +59,8 @@ public class CollectionUtilitiesTest
             testRecursivelyUnmodifiable(map, 0, "collectionType=[ map ]");
         } catch (Exception e) {
             e.printStackTrace();
-            fail(
-                "recursivelyUnmodifiableMapTest() failed with exception: " + e);
+            fail("recursivelyUnmodifiableMapTest() failed with exception: "
+                 + e);
         }
     }
 

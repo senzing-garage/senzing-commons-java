@@ -485,8 +485,8 @@ public class LoggingUtilitiesTest
     @Test
     public void formatStackTraceElementPrefixesWithAt()
     {
-        StackTraceElement elem = new StackTraceElement("com.example.X", "go",
-                                                       "X.java", 5);
+        StackTraceElement elem = new StackTraceElement("com.example.X",
+                                                       "go", "X.java", 5);
         String formatted = formatStackTrace(elem);
         assertEquals("        at com.example.X.go(X.java:5)", formatted);
     }
@@ -499,8 +499,8 @@ public class LoggingUtilitiesTest
     @Test
     public void formatStackFrameOmitsAtPrefix()
     {
-        StackTraceElement elem = new StackTraceElement("com.example.X", "go",
-                                                       "X.java", 5);
+        StackTraceElement elem = new StackTraceElement("com.example.X",
+                                                       "go", "X.java", 5);
         String formatted = formatStackFrame(elem);
         assertEquals("com.example.X.go(X.java:5)", formatted);
     }
@@ -526,8 +526,8 @@ public class LoggingUtilitiesTest
     @Test
     public void formatStackFrameUsesUnknownFileSentinel()
     {
-        StackTraceElement elem = new StackTraceElement("com.example.X", "go",
-                                                       null, 5);
+        StackTraceElement elem = new StackTraceElement("com.example.X",
+                                                       "go", null, 5);
         String formatted = formatStackFrame(elem);
         assertTrue(formatted.contains("[unknown file]:5"),
                    "Null filename must be replaced: " + formatted);
@@ -540,8 +540,8 @@ public class LoggingUtilitiesTest
     @Test
     public void formatStackFrameUsesUnknownLineSentinel()
     {
-        StackTraceElement elem = new StackTraceElement("com.example.X", "go",
-                                                       "X.java", -1);
+        StackTraceElement elem = new StackTraceElement("com.example.X",
+                                                       "go", "X.java", -1);
         String formatted = formatStackFrame(elem);
         assertTrue(formatted.contains("[unknown line]"),
                    "Negative line number must be replaced: " + formatted);

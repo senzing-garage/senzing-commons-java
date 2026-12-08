@@ -232,8 +232,8 @@ public enum DatabaseType
     /**
      * The {@link Calendar} to use for retrieving timestamps from the database.
      */
-    private static final Calendar UTC_CALENDAR = Calendar.getInstance(
-        TimeZone.getTimeZone("UTC"));
+    private static final Calendar UTC_CALENDAR
+        = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
 
     /**
      * The date-time pattern used to bind timestamp values as strings.

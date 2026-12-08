@@ -337,8 +337,8 @@ public class CommandLineUtilitiesTest
         String testInfo = sb.toString();
 
         try {
-            CommandLineOption option = (CommandLineOption) lookup(optionClass,
-                                                                  flag);
+            CommandLineOption option
+                = (CommandLineOption) lookup(optionClass, flag);
 
             assertEquals(
                 expectedValue,
@@ -673,14 +673,14 @@ public class CommandLineUtilitiesTest
         String testInfo = sb.toString();
 
         try {
-            List<DeprecatedOptionWarning> deprecations = validateOptions(
-                optionClass, optionMap);
+            List<DeprecatedOptionWarning> deprecations
+                = validateOptions(optionClass, optionMap);
 
             // check if an exception was expected
             if (exceptionType != null) {
                 fail(
                     "Successful option validation when a failure was expected: "
-                        + testInfo);
+                    + testInfo);
             }
 
             assertEquals(deprecatedWarnings, deprecations,
@@ -1113,7 +1113,7 @@ public class CommandLineUtilitiesTest
             if (ignoreEnv != null && ignoreEnvOption != null) {
                 throw new IllegalStateException(
                     "INVALID TEST.  Cannot specify both 'ignoreEnv' and "
-                        + "'ignoreEnvOption': " + testInfo);
+                    + "'ignoreEnvOption': " + testInfo);
             }
 
             // declare the result
@@ -1127,8 +1127,8 @@ public class CommandLineUtilitiesTest
                 map = parseCommandLine(optionClass, args, processor,
                                        ignoreEnvOption, list);
             } else {
-                map = parseCommandLine(optionClass, args, processor, ignoreEnv,
-                                       list);
+                map = parseCommandLine(optionClass, args,
+                                       processor, ignoreEnv, list);
             }
 
             // check if an exception was expected
@@ -1202,21 +1202,21 @@ public class CommandLineUtilitiesTest
                                  Boolean.TRUE,
                                  List.of()));
 
-        Map<CommandLineOption, Object> expectedResult = new LinkedHashMap<>(
-            processedDefaults);
+        Map<CommandLineOption, Object> expectedResult
+            = new LinkedHashMap<>(processedDefaults);
         expectedResult.put(HELP, true);
 
         JsonObject expectedJson = JsonUtilities.parseJsonObject(
             "{\"VERBOSE\": "
-                + "{\"value\": \"false\", \"source\": \"DEFAULT\"},"
-                + "\"IGNORE_ENV\": "
-                + "{\"value\": \"false\", \"source\": \"DEFAULT\"},"
-                + "\"INTERFACE\": "
-                + "{\"value\": \"localhost\", \"source\": \"DEFAULT\"},"
-                + "\"URL\": "
-                + "{\"value\": \"localhost:9080\", \"source\": \"DEFAULT\"},"
-                + "\"HELP\": " + "{\"values\": [], \"source\": "
-                + "\"COMMAND_LINE\", \"via\": \"--help\"}}");
+            + "{\"value\": \"false\", \"source\": \"DEFAULT\"},"
+            + "\"IGNORE_ENV\": "
+            + "{\"value\": \"false\", \"source\": \"DEFAULT\"},"
+            + "\"INTERFACE\": "
+            + "{\"value\": \"localhost\", \"source\": \"DEFAULT\"},"
+            + "\"URL\": "
+            + "{\"value\": \"localhost:9080\", \"source\": \"DEFAULT\"},"
+            + "\"HELP\": " + "{\"values\": [], \"source\": "
+            + "\"COMMAND_LINE\", \"via\": \"--help\"}}");
 
         result.add(arguments(optionValues, expectedResult, null, false));
 

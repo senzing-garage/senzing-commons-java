@@ -68,12 +68,12 @@ public class SQLUtilitiesTest
     private static final long V_LONG = 9876543210L;
     private static final short V_SH = (short) 321;
     private static final String V_STR = "hello";
-    private static final java.sql.Date V_DATE = java.sql.Date.valueOf(
-        "2025-04-15");
-    private static final java.sql.Time V_TIME = java.sql.Time.valueOf(
-        "12:34:56");
-    private static final java.sql.Timestamp V_TS = java.sql.Timestamp.valueOf(
-        "2025-04-15 12:34:56.789");
+    private static final java.sql.Date V_DATE
+        = java.sql.Date.valueOf("2025-04-15");
+    private static final java.sql.Time V_TIME
+        = java.sql.Time.valueOf("12:34:56");
+    private static final java.sql.Timestamp V_TS
+        = java.sql.Timestamp.valueOf("2025-04-15 12:34:56.789");
 
     // Column ordering for the SELECT used by index-based tests.
     // 1=BIG, 2=BOOL, 3=BY, 4=D, 5=DBL, 6=FLT, 7=I, 8=L, 9=SH, 10=S,
@@ -108,7 +108,8 @@ public class SQLUtilitiesTest
         // Row 1: all populated.
         try (PreparedStatement ps = this.conn.prepareStatement(
             "INSERT INTO TEST_TYPES (ID,BIG,BOOL,BY,D,DBL,FLT,I,L,SH,S,T,TS)"
-                + " VALUES (1,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+            + " VALUES (1,?,?,?,?,?,?,?,?,?,?,?,?)"))
+        {
             ps.setBigDecimal(1, V_BIG);
             ps.setBoolean(2, V_BOOL);
             ps.setByte(3, V_BY);

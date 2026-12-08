@@ -20,8 +20,8 @@ public class ErrorLogSuppressorTest
     {
         try {
             Result result = null;
-            ErrorLogSuppressor suppressor = new ErrorLogSuppressor(5, 1000,
-                                                                   1100);
+            ErrorLogSuppressor suppressor
+                = new ErrorLogSuppressor(5, 1000, 1100);
             assertEquals(0, suppressor.getErrorCount(),
                          "Error count is not initially zero");
             assertEquals(1100, suppressor.getSuppressDuration(),
@@ -119,7 +119,7 @@ public class ErrorLogSuppressorTest
                 ErrorLogSuppressor s = new ErrorLogSuppressor(-10, 500, 600);
                 fail(
                     "Successfully constructed a suppressor with negative error "
-                        + "limit.");
+                    + "limit.");
             } catch (IllegalArgumentException expected) {
                 // do nothing
             }
@@ -145,7 +145,7 @@ public class ErrorLogSuppressorTest
                 ErrorLogSuppressor s = new ErrorLogSuppressor(10, -500, 600);
                 fail(
                     "Successfully constructed a suppressor with negative time "
-                        + "window.");
+                    + "window.");
             } catch (IllegalArgumentException expected) {
                 // do nothing
             }
@@ -179,7 +179,7 @@ public class ErrorLogSuppressorTest
                 ErrorLogSuppressor s = new ErrorLogSuppressor(10, 500, 0);
                 fail(
                     "Successfully constructed a suppressor with zero suppress "
-                        + "duration.");
+                    + "duration.");
             } catch (IllegalArgumentException expected) {
                 // do nothing
             }

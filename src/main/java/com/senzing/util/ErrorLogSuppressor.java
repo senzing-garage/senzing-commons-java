@@ -209,7 +209,7 @@ public class ErrorLogSuppressor
         if (suppressDuration <= 0L) {
             throw new IllegalArgumentException(
                 "Suppress duration must be a positive number: "
-                    + suppressDuration);
+                + suppressDuration);
         }
         this.errorLimit = errorLimit;
         this.timeWindow = timeWindow;

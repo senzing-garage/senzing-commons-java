@@ -100,7 +100,7 @@ public class NoPrimaryOptionException extends CommandLineException
             if (!option.isPrimary()) {
                 throw new IllegalArgumentException(
                     "At least one of the specified options in "
-                        + "the set is NOT a primary option: " + option);
+                    + "the set is NOT a primary option: " + option);
             }
 
             // add info on this option
