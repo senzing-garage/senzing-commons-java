@@ -11,15 +11,17 @@ import java.util.Comparator;
  * tests of {@link SzInstallLocations} and
  * {@link SzUtilities}.
  *
- * <p>Layout produced by {@link #build()}:
+ * <p>Layout produced by {@link #build()}. The config files are written from
+ * {@link SzInstallLocations#REQUIRED_CONFIG_FILES} rather than named here, so
+ * this diagram cannot fall out of step with what the validation requires -- an
+ * earlier version listed them and went stale when
+ * {@code defaultGNRCP.config} was dropped:
  *
  * <pre>
  *   &lt;root&gt;/
  *     er/                                          (install dir)
- *     er/etc/defaultGNRCP.config                   (required config file)
- *     er/etc/customGn.txt                          (required config file)
- *     er/etc/customSn.txt                          (required config file)
- *     er/etc/customOn.txt                          (required config file)
+ *     er/etc/                                      (config dir)
+ *     er/etc/&lt;each REQUIRED_CONFIG_FILES entry&gt;
  *     er/resources/                                (resource dir)
  *     er/resources/schema/szcore-schema-sqlite-create.sql
  *     data/                                        (support dir)
