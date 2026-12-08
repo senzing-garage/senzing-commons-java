@@ -48,6 +48,23 @@ installations in the field, as happened with `cfgVariant.json` before
   builds of the same `VERSION` differ, so a version string is not
   enough to reason about what an installation contains.
 
+- Restored 46 trailing `//` comments that an earlier formatter moved
+  onto their own line, where they no longer read as describing the
+  statement they were written for — in two test classes they labeled
+  the wrong statement outright. Comments only; no compiled artifact
+  contains them and the javadoc jar is unaffected. The fix is durable
+  only under java-coding-standards 0.8.0, adopted in
+  [#258](https://github.com/senzing-garage/senzing-commons-java/pull/258),
+  which never moves a trailing comment and never lets one change the
+  code's layout. `SQLiteConnector.DEFAULT_PRAGMA_FEATURES_LIST` no
+  longer needs `// CSOFF` / `// CSON` as a result.
+
+  Closes
+  [#253](https://github.com/senzing-garage/senzing-commons-java/issues/253),
+  whose audit asked whether a pre-0.8.0 formatter had also deleted
+  comments outright: re-checked across every formatting commit in this
+  repository's history, and none was ever deleted.
+
 ### Added
 
 - `findLocationsAcceptsRealSenzingInstalls` validates discovery

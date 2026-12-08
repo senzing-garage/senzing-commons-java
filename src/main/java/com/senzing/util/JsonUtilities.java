@@ -120,8 +120,7 @@ public class JsonUtilities
                         sb.append("\\u00");
                         String hex = Integer.toHexString(c);
                         if (hex.length() == 1) {
-                            sb.append("0");
-                            // one more zero if single-digit hex
+                            sb.append("0");  // one more zero if single-digit hex
                         }
                         sb.append(hex);
                     }

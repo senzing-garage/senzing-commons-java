@@ -532,7 +532,6 @@ public class LoggingUtilities
             t.printStackTrace();
         }
         setLastLoggedAndThrow(t);
-        return null;
-        // we never get here
+        return null;  // we never get here
     }
 }

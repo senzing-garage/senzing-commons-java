@@ -598,8 +598,7 @@ public class RecordReader
                 try {
                     if (!recordIter.hasNext()) break;
                     result = owner.augmentRecord(this.recordIter.next());
-                    this.errant = false;
-                    // clear the errant flag
+                    this.errant = false;  // clear the errant flag
                 } catch (Exception e) {
                     if (this.errant) continue;
                     if (e instanceof JsonParsingException) {
@@ -675,8 +674,7 @@ public class RecordReader
                         continue;
                     }
                     this.lineNumber++;
-                    this.errorLineNumber = null;
-                    // clear the error line number
+                    this.errorLineNumber = null;  // clear the error line number
 
                     // trim the line of extra whitespace
                     line = line.trim();
