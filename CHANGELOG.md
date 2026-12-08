@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Maven CI on Linux: the full suite on Java 17 and 21, plus a
+  `senzing-install-check` job that runs `findLocationsAcceptsRealSenzingInstalls`
+  against a real installation on both `production-v4` and `staging-v4`,
+  and fails if it skips.
+  [#260](https://github.com/senzing-garage/senzing-commons-java/issues/260).
+
 ## [4.0.4] - 2026-12-08
 
 Forward-compatibility release, ahead of Senzing 4.6.0. SemVer PATCH:
