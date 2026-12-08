@@ -359,8 +359,7 @@ public class SQLUtilitiesTest
         Connection c = DriverManager.getConnection("jdbc:sqlite::memory:");
         c.setAutoCommit(false);
         try {
-            SQLUtilities.rollback(c);
-            // must not throw
+            SQLUtilities.rollback(c);  // must not throw
         } finally {
             c.close();
         }
@@ -388,8 +387,7 @@ public class SQLUtilitiesTest
         ByteArrayOutputStream captured = new ByteArrayOutputStream();
         System.setErr(new PrintStream(captured, true, StandardCharsets.UTF_8));
         try {
-            SQLUtilities.rollback(failing);
-            // must not throw
+            SQLUtilities.rollback(failing);  // must not throw
             String err = captured.toString(StandardCharsets.UTF_8);
             assertTrue(err.contains("Exception caught when rolling back"),
                        "Stderr must contain the diagnostic prefix: " + err);

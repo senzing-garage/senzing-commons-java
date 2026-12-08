@@ -1042,8 +1042,7 @@ public class TemporaryDataCache
                             if (this.consuming) {
                                 owner.delete();
                             }
-                            return -1;
-                            // EOF
+                            return -1;  // EOF
                         }
                     }
                 }

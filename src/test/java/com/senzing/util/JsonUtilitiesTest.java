@@ -686,30 +686,18 @@ public class JsonUtilitiesTest
     {
         List<Arguments> result = new LinkedList<>();
         JsonArrayBuilder builder = Json.createArrayBuilder();
-        builder.add("ABC");
-        // 0
-        builder.add(true);
-        // 1
-        builder.add(false);
-        // 2
-        builder.addNull();
-        // 3
-        builder.add(0);
-        // 4
-        builder.add(1);
-        // 5
-        builder.add(10);
-        // 6
-        builder.add(((long) Integer.MAX_VALUE) + 1L);
-        // 7
-        builder.add(10.0);
-        // 8
-        builder.add(10.5);
-        // 9
-        builder.add(20.0F);
-        // 10
-        builder.add(20.5F);
-        // 11
+        builder.add("ABC");  // 0
+        builder.add(true);  // 1
+        builder.add(false);  // 2
+        builder.addNull();  // 3
+        builder.add(0);  // 4
+        builder.add(1);  // 5
+        builder.add(10);  // 6
+        builder.add(((long) Integer.MAX_VALUE) + 1L);  // 7
+        builder.add(10.0);  // 8
+        builder.add(10.5);  // 9
+        builder.add(20.0F);  // 10
+        builder.add(20.5F);  // 11
         JsonArray jsonArr = builder.build();
 
         Class classCast = ClassCastException.class;
@@ -903,30 +891,18 @@ public class JsonUtilitiesTest
         final long maxIntPlus1 = ((long) Integer.MAX_VALUE) + 1L;
         List<Arguments> result = new LinkedList<>();
         JsonArrayBuilder builder = Json.createArrayBuilder();
-        builder.add("ABC");
-        // 0
-        builder.add(true);
-        // 1
-        builder.add(false);
-        // 2
-        builder.addNull();
-        // 3
-        builder.add(0L);
-        // 4
-        builder.add(1L);
-        // 5
-        builder.add(10L);
-        // 6
-        builder.add(maxIntPlus1);
-        // 7
-        builder.add(10.0);
-        // 8
-        builder.add(10.5);
-        // 9
-        builder.add(20.0F);
-        // 10
-        builder.add(20.5F);
-        // 11
+        builder.add("ABC");  // 0
+        builder.add(true);  // 1
+        builder.add(false);  // 2
+        builder.addNull();  // 3
+        builder.add(0L);  // 4
+        builder.add(1L);  // 5
+        builder.add(10L);  // 6
+        builder.add(maxIntPlus1);  // 7
+        builder.add(10.0);  // 8
+        builder.add(10.5);  // 9
+        builder.add(20.0F);  // 10
+        builder.add(20.5F);  // 11
         JsonArray jsonArr = builder.build();
 
         Class classCast = ClassCastException.class;
@@ -3679,24 +3655,20 @@ public class JsonUtilitiesTest
     private static int getPrettyPrintLineCount(JsonValue jsonValue)
     {
         if (jsonValue instanceof JsonArray) {
-            int lineCount = 1;
-            // for the opening bracket
+            int lineCount = 1;  // for the opening bracket
             JsonArray jsonArray = (JsonArray) jsonValue;
             for (JsonValue value : jsonArray) {
                 lineCount += getPrettyPrintLineCount(value);
             }
-            lineCount++;
-            // for the closing bracket
+            lineCount++;  // for the closing bracket
             return lineCount;
         } else if (jsonValue instanceof JsonStructure) {
             JsonObject jsonObject = (JsonObject) jsonValue;
-            int lineCount = 1;
-            // for the opening curly brace
+            int lineCount = 1;  // for the opening curly brace
             for (JsonValue value : jsonObject.values()) {
                 lineCount += getPrettyPrintLineCount(value);
             }
-            lineCount++;
-            // for the closing curly brace
+            lineCount++;  // for the closing curly brace
             return lineCount;
         } else {
             return 1;

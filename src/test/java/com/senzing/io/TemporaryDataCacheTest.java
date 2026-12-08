@@ -419,8 +419,7 @@ public class TemporaryDataCacheTest
                     pos.write('A');
                 }
                 pos.flush();
-                pos.close();
-                // close the pipe
+                pos.close();  // close the pipe
 
                 backgroundRead(is, tdc, writeCount, 5000L);
             } finally {
@@ -662,8 +661,7 @@ public class TemporaryDataCacheTest
             rawFis.skip(skipAmount);
             expectedByte = rawFis.read();
         }
-        if (expectedByte < 0) return;
-        // file too small; skip the test
+        if (expectedByte < 0) return;  // file too small; skip the test
 
         try (FileInputStream fis = new FileInputStream(f)) {
             TemporaryDataCache tdc = new TemporaryDataCache(fis);
@@ -704,8 +702,7 @@ public class TemporaryDataCacheTest
                 tdc.waitUntilAppendingComplete();
                 InputStream in = tdc.getInputStream();
                 in.close();
-                in.close();
-                // must not throw
+                in.close();  // must not throw
             } finally {
                 tdc.delete();
             }
