@@ -109,7 +109,7 @@ public class ConnectionPoolTest
                     if (conn != null && conn != connection) {
                         throw new IllegalStateException(
                             "Thread connection does not match "
-                                + "specified connection.");
+                            + "specified connection.");
                     }
                     if (this.connThreadMap.containsKey(connection)) {
                         Thread thread = this.connThreadMap.get(connection);
@@ -280,7 +280,7 @@ public class ConnectionPoolTest
                     if (conn == null) {
                         throw new IllegalStateException(
                             "Failed to obtain connection in "
-                                + "allotted time.  " + info);
+                            + "allotted time.  " + info);
                     }
                     try {
                         // try at least two operations on the connection to
@@ -317,7 +317,7 @@ public class ConnectionPoolTest
                             PreparedStatement ps = conn.prepareStatement("");
                             throw new IllegalStateException(
                                 "Used connection after closing without "
-                                    + "an error.  " + info);
+                                + "an error.  " + info);
                         } catch (SQLException expected) {
                             // do nothing
                         }
@@ -341,9 +341,8 @@ public class ConnectionPoolTest
     public void basicTest(int minPoolSize, int maxPoolSize)
     {
         ConnectionPool pool = null;
-        String info = "min=[ " + minPoolSize
-            + " ], max=[ " + maxPoolSize
-            + " ]";
+        String info
+            = "min=[ " + minPoolSize + " ], max=[ " + maxPoolSize + " ]";
         try {
             IdentityHashMap<Connection, Thread> connThreadMap
                 = new IdentityHashMap<>();
@@ -351,8 +350,8 @@ public class ConnectionPoolTest
                 = new IdentityHashMap<>();
             List<Exception> failures = new LinkedList<>();
 
-            DummyConnector connector = new DummyConnector(
-                failures, connThreadMap, threadConnMap);
+            DummyConnector connector
+                = new DummyConnector(failures, connThreadMap, threadConnMap);
 
             if (minPoolSize == maxPoolSize) {
                 pool = new ConnectionPool(connector, minPoolSize);
@@ -406,8 +405,8 @@ public class ConnectionPoolTest
             try {
                 for (int index = 0; index < minPoolSize; index++) {
                     long startNanos = System.nanoTime();
-                    Connection conn = pool.acquire(
-                        PRNG.nextBoolean() ? 500L : 0L);
+                    Connection conn
+                        = pool.acquire(PRNG.nextBoolean() ? 500L : 0L);
                     long endNanos = System.nanoTime();
                     long elapsed = (endNanos - startNanos) / ONE_MILLION;
                     assertNotNull(
@@ -498,8 +497,8 @@ public class ConnectionPoolTest
                 = new IdentityHashMap<>();
             List<Exception> failures = new LinkedList<>();
 
-            DummyConnector connector = new DummyConnector(
-                failures, connThreadMap, threadConnMap);
+            DummyConnector connector
+                = new DummyConnector(failures, connThreadMap, threadConnMap);
 
             pool = new ConnectionPool(connector, 5, 10);
 
@@ -550,9 +549,8 @@ public class ConnectionPoolTest
     public void expandTest(int minPoolSize, int maxPoolSize)
     {
         ConnectionPool pool = null;
-        String info = "min=[ " + minPoolSize
-            + " ], max=[ " + maxPoolSize
-            + " ]";
+        String info
+            = "min=[ " + minPoolSize + " ], max=[ " + maxPoolSize + " ]";
         try {
             IdentityHashMap<Connection, Thread> connThreadMap
                 = new IdentityHashMap<>();
@@ -560,8 +558,8 @@ public class ConnectionPoolTest
                 = new IdentityHashMap<>();
             List<Exception> failures = new LinkedList<>();
 
-            DummyConnector connector = new DummyConnector(
-                failures, connThreadMap, threadConnMap);
+            DummyConnector connector
+                = new DummyConnector(failures, connThreadMap, threadConnMap);
 
             if (minPoolSize == maxPoolSize) {
                 pool = new ConnectionPool(connector, minPoolSize);
@@ -576,8 +574,8 @@ public class ConnectionPoolTest
             try {
                 for (int index = 0; index < maxPoolSize; index++) {
                     long startNanos = System.nanoTime();
-                    Connection conn = pool.acquire(
-                        PRNG.nextBoolean() ? 500L : 0L);
+                    Connection conn
+                        = pool.acquire(PRNG.nextBoolean() ? 500L : 0L);
                     long endNanos = System.nanoTime();
                     long elapsed = (endNanos - startNanos) / ONE_MILLION;
                     assertNotNull(
@@ -649,8 +647,8 @@ public class ConnectionPoolTest
                 = new IdentityHashMap<>();
             List<Exception> failures = new LinkedList<>();
 
-            DummyConnector connector = new DummyConnector(
-                failures, connThreadMap, threadConnMap);
+            DummyConnector connector
+                = new DummyConnector(failures, connThreadMap, threadConnMap);
 
             if (minPoolSize == maxPoolSize) {
                 pool = new ConnectionPool(connector, minPoolSize);
@@ -747,8 +745,8 @@ public class ConnectionPoolTest
                 = new IdentityHashMap<>();
             List<Exception> failures = new LinkedList<>();
 
-            DummyConnector connector = new DummyConnector(
-                failures, connThreadMap, threadConnMap);
+            DummyConnector connector
+                = new DummyConnector(failures, connThreadMap, threadConnMap);
 
             final int maxPoolSize = 5;
             final int expireSeconds = 2;
@@ -812,8 +810,8 @@ public class ConnectionPoolTest
                 = new IdentityHashMap<>();
             List<Exception> failures = new LinkedList<>();
 
-            DummyConnector connector = new DummyConnector(
-                failures, connThreadMap, threadConnMap);
+            DummyConnector connector
+                = new DummyConnector(failures, connThreadMap, threadConnMap);
 
             final int maxPoolSize = 5;
             final int expireSeconds = 2;
@@ -873,8 +871,8 @@ public class ConnectionPoolTest
                 = new IdentityHashMap<>();
             List<Exception> failures = new LinkedList<>();
 
-            DummyConnector connector = new DummyConnector(
-                failures, connThreadMap, threadConnMap);
+            DummyConnector connector
+                = new DummyConnector(failures, connThreadMap, threadConnMap);
 
             final int maxPoolSize = 5;
             final int noExpireTime = 0;
@@ -948,8 +946,8 @@ public class ConnectionPoolTest
 
             long startTime = System.nanoTime();
             Thread.sleep(20L);
-            DummyConnector connector = new DummyConnector(
-                failures, connThreadMap, threadConnMap);
+            DummyConnector connector
+                = new DummyConnector(failures, connThreadMap, threadConnMap);
 
             pool = new ConnectionPool(connector, minPoolSize, maxPoolSize,
                                       expireSeconds, retireLimit);
@@ -1210,8 +1208,8 @@ public class ConnectionPoolTest
             tempFile.deleteOnExit();
             final String path = tempFile.getCanonicalPath();
 
-            Connector connector = () -> DriverManager.getConnection(
-                "jdbc:sqlite:" + path);
+            Connector connector
+                = () -> DriverManager.getConnection("jdbc:sqlite:" + path);
 
             pool = new ConnectionPool(connector, 1);
 

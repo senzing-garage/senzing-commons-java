@@ -170,8 +170,8 @@ public class CommandLineUtilities
         if ((args.length - count) < 0) {
             throw new TooFewArgumentsException(
                 "The specified shift count cannot be greater than "
-                    + "the array length.  arrayLength=[ " + args.length
-                    + " ], shiftCount=[ " + count + " ]");
+                + "the array length.  arrayLength=[ " + args.length
+                + " ], shiftCount=[ " + count + " ]");
         }
         String[] args2 = new String[args.length - count];
         for (int index = 0; index < args2.length; index++) {
@@ -374,9 +374,8 @@ public class CommandLineUtilities
         }
 
         // get the base type
-        Class baseType
-            = ((CommandLineOption) enumSet.iterator()
-                   .next()).getBaseOptionType();
+        Class baseType = ((CommandLineOption) enumSet.iterator()
+                              .next()).getBaseOptionType();
 
         // check the base type
         if (baseType != null && Enum.class.isAssignableFrom(baseType)) {
@@ -504,27 +503,26 @@ public class CommandLineUtilities
         List<DeprecatedOptionWarning> deprecatedList = new LinkedList<>();
 
         // create the set of legal option classes
-        Set<Class<? extends CommandLineOption>> typeChainSet = getTypeChain(
-            enumClass);
+        Set<Class<? extends CommandLineOption>> typeChainSet
+            = getTypeChain(enumClass);
 
         // check the types in the key set
         optionValues.forEach((option, optionValue) -> {
             if (option != optionValue.getOption()) {
                 throw new IllegalArgumentException(
                     "Mismatch on option values key/value pair.  The "
-                        + "option key does not the associated "
-                        + "CommandLineValue's option.  optionKey=[ " + option
-                        + " ], optionValue=[ " + optionValue.getOption()
-                        + " ]");
+                    + "option key does not the associated "
+                    + "CommandLineValue's option.  optionKey=[ " + option
+                    + " ], optionValue=[ " + optionValue.getOption() + " ]");
             }
 
             if (!typeChainSet.contains(option.getClass())) {
                 throw new IllegalArgumentException(
                     "The specified option values map contains an "
-                        + "option of an illegal type given the "
-                        + "specified CommandLineOption type.  " + "found=[ "
-                        + option + " ], foundType=[ " + option.getClass()
-                        + " ], expected=[ " + typeChainSet + " ]");
+                    + "option of an illegal type given the "
+                    + "specified CommandLineOption type.  " + "found=[ "
+                    + option + " ], foundType=[ " + option.getClass()
+                    + " ], expected=[ " + typeChainSet + " ]");
             }
         });
 
@@ -581,8 +579,8 @@ public class CommandLineUtilities
                 }
             }
 
-            boolean satisfied = (dependencies == null
-                                 || dependencies.size() == 0);
+            boolean satisfied
+                = (dependencies == null || dependencies.size() == 0);
             if (!satisfied) {
                 for (Set<CommandLineOption> dependencySet : dependencies) {
                     if (optionValues.keySet().containsAll(dependencySet)) {
@@ -666,14 +664,13 @@ public class CommandLineUtilities
         }
 
         // get the base type
-        Class baseType
-            = ((CommandLineOption) enumSet.iterator()
-                   .next()).getBaseOptionType();
+        Class baseType = ((CommandLineOption) enumSet.iterator()
+                              .next()).getBaseOptionType();
 
         // check if not null
         if (baseType != null) {
-            Map<String, CommandLineOption> baseMap = createFlagLookupMap(
-                baseType);
+            Map<String, CommandLineOption> baseMap
+                = createFlagLookupMap(baseType);
 
             baseMap.keySet().forEach(flag -> {
                 if (lookupMap.containsKey(flag)) {
@@ -735,8 +732,8 @@ public class CommandLineUtilities
             List<DeprecatedOptionWarning>   deprecationWarnings)
         throws CommandLineException
     {
-        return parseCommandLine(enumClass, args, processor, false, null,
-                                deprecationWarnings);
+        return parseCommandLine(enumClass, args, processor, false,
+                                null, deprecationWarnings);
     }
 
     /**
@@ -780,8 +777,12 @@ public class CommandLineUtilities
             List<DeprecatedOptionWarning>   deprecationWarnings)
         throws CommandLineException
     {
-        return parseCommandLine(enumClass, args, processor, ignoreEnvironment,
-                                null, deprecationWarnings);
+        return parseCommandLine(enumClass,
+                                args,
+                                processor,
+                                ignoreEnvironment,
+                                null,
+                                deprecationWarnings);
     }
 
     /**
@@ -878,8 +879,8 @@ public class CommandLineUtilities
         Map<CommandLineOption, CommandLineValue> result = new LinkedHashMap<>();
 
         // create a lookup map for the flags to their options
-        Map<String, CommandLineOption> lookupMap = createFlagLookupMap(
-            enumClass);
+        Map<String, CommandLineOption> lookupMap
+            = createFlagLookupMap(enumClass);
 
         // iterate over the args and build a map
         Map<CommandLineOption, String> usedFlags = new LinkedHashMap<>();
@@ -909,12 +910,12 @@ public class CommandLineUtilities
             if (maxParamCount >= 0 && maxParamCount < minParamCount) {
                 throw new IllegalStateException(
                     "The non-negative maximum parameter count is less"
-                        + " than the minimum parameter count.  " + "min=[ "
-                        + minParamCount + " ], max=[ " + maxParamCount
-                        + " ], option=[ " + option + " ]");
+                    + " than the minimum parameter count.  " + "min=[ "
+                    + minParamCount + " ], max=[ " + maxParamCount
+                    + " ], option=[ " + option + " ]");
             }
-            List<String> params = new ArrayList<>(
-                maxParamCount < 0 ? 5 : maxParamCount);
+            List<String> params
+                = new ArrayList<>(maxParamCount < 0 ? 5 : maxParamCount);
             if (minParamCount > 0) {
                 // check if there are enough parameters
                 int max = index + minParamCount;
@@ -1020,8 +1021,8 @@ public class CommandLineUtilities
             }
 
             // process the parameters
-            Object processedValue = processValue(COMMAND_LINE, option, flag,
-                                                 processor, params);
+            Object processedValue = processValue(COMMAND_LINE, option,
+                                                 flag, processor, params);
 
             // create the command-line value
             CommandLineValue cmdLineVal = new CommandLineValue(
@@ -1060,8 +1061,8 @@ public class CommandLineUtilities
 
         // validate the options
         try {
-            List<DeprecatedOptionWarning> warnings = validateOptions(enumClass,
-                                                                     result);
+            List<DeprecatedOptionWarning> warnings
+                = validateOptions(enumClass, result);
             if (deprecationWarnings != null && warnings != null) {
                 deprecationWarnings.addAll(warnings);
             }
@@ -1306,9 +1307,9 @@ public class CommandLineUtilities
             if (maxParamCount > 0 && maxParamCount < minParamCount) {
                 throw new IllegalStateException(
                     "The non-negative maximum parameter count is less"
-                        + " than the minimum parameter count.  " + "min=[ "
-                        + minParamCount + " ], max=[ " + maxParamCount
-                        + " ], option=[ " + option + " ]");
+                    + " than the minimum parameter count.  " + "min=[ "
+                    + minParamCount + " ], max=[ " + maxParamCount
+                    + " ], option=[ " + option + " ]");
             }
             List<String> params = null;
 
@@ -1326,8 +1327,8 @@ public class CommandLineUtilities
                     default:
                         throw new IllegalArgumentException(
                             "The specified value for the " + foundVar
-                                + " environment variable can "
-                                + "only be \"true\" or \"false\": " + foundVar);
+                            + " environment variable can "
+                            + "only be \"true\" or \"false\": " + foundVar);
                 }
             } else if (minParamCount <= 1 && maxParamCount == 1) {
                 // handle the single parameter case
@@ -1336,8 +1337,8 @@ public class CommandLineUtilities
                        && (JSON_ARRAY_PATTERN.matcher(envVal).matches()))
             {
                 // handle the case of multiple parameters and a JSON array
-                JsonArray jsonArray = JsonUtilities.parseJsonArray(
-                    envVal.trim());
+                JsonArray jsonArray
+                    = JsonUtilities.parseJsonArray(envVal.trim());
                 params = new ArrayList<>(jsonArray.size());
                 for (JsonString jsonString
                         : jsonArray.getValuesAs(JsonString.class))
@@ -1368,8 +1369,8 @@ public class CommandLineUtilities
             }
 
             // process the parameters
-            Object processedValue = processValue(ENVIRONMENT, option, foundVar,
-                                                 processor, params);
+            Object processedValue = processValue(ENVIRONMENT, option,
+                                                 foundVar, processor, params);
 
             // create the command line value
             CommandLineValue cmdLineVal = new CommandLineValue(
@@ -1426,8 +1427,8 @@ public class CommandLineUtilities
                                                  processor, params);
 
             // create the command line value
-            CommandLineValue cmdLineVal = new CommandLineValue(
-                DEFAULT, option, processedValue, params);
+            CommandLineValue cmdLineVal
+                = new CommandLineValue(DEFAULT, option, processedValue, params);
 
             // put the value
             putValue(optionValues, cmdLineVal);
@@ -1477,8 +1478,8 @@ public class CommandLineUtilities
             Map<CommandLineOption, Object> processedValues,
             JsonObjectBuilder jsonBuilder)
     {
-        return processCommandLine(optionValues, processedValues, jsonBuilder,
-                                  null);
+        return processCommandLine(optionValues, processedValues,
+                                  jsonBuilder, null);
     }
 
     /**
@@ -1503,8 +1504,8 @@ public class CommandLineUtilities
             Map<CommandLineOption, Object> processedValues,
             StringBuilder stringBuilder)
     {
-        return processCommandLine(optionValues, processedValues, null,
-                                  stringBuilder);
+        return processCommandLine(optionValues, processedValues,
+                                  null, stringBuilder);
     }
 
     /**
@@ -1552,14 +1553,13 @@ public class CommandLineUtilities
             if (key != cmdLineVal.getOption()) {
                 throw new IllegalArgumentException(
                     "CommandLineOption key does not match the option "
-                        + "from the paired CommandLineValue "
-                        + "value.  key=[ " + key + " ], value=[ "
-                        + cmdLineVal + " ]");
+                    + "from the paired CommandLineValue " + "value.  key=[ "
+                    + key + " ], value=[ " + cmdLineVal + " ]");
             }
 
             // create the sub-builder if doing JSON
-            JsonObjectBuilder job2 = (doJson)
-                ? Json.createObjectBuilder() : null;
+            JsonObjectBuilder job2
+                = (doJson) ? Json.createObjectBuilder() : null;
 
             // get the parameters
             List<String> params = cmdLineVal.getParameters();

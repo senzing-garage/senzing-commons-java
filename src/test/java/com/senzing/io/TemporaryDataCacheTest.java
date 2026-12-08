@@ -57,8 +57,8 @@ public class TemporaryDataCacheTest
                 long writeCount = 0L;
                 while (writeCount < fileSize) {
                     double nextValue = random.nextDouble();
-                    int nextIndex = (int) (((double) characters.length)
-                                           * nextValue);
+                    int nextIndex
+                        = (int) (((double) characters.length) * nextValue);
                     bos.write((int) characters[nextIndex]);
                     writeCount++;
                 }
@@ -126,8 +126,8 @@ public class TemporaryDataCacheTest
         File tempFile = File.createTempFile("TempDataCache-", ".dat");
         String tempFileName = tempFile.getName();
         int length = tempFileName.length();
-        String tempDirName = tempFileName.substring(0,
-                                                    length - ".dat".length());
+        String tempDirName
+            = tempFileName.substring(0, length - ".dat".length());
         File tempDir = new File(tempFile.getParent(), tempDirName);
 
         // create the directory
@@ -165,8 +165,8 @@ public class TemporaryDataCacheTest
 
             int postCount = tempDir.listFiles().length;
             if (preCount > 0) {
-                fail(
-                    "Files already existed in specified directory: " + tempDir);
+                fail("Files already existed in specified directory: "
+                     + tempDir);
             }
             if (maxCount == 0) {
                 fail("Files were never created in specified directory: "
@@ -192,8 +192,8 @@ public class TemporaryDataCacheTest
         File tempFile = File.createTempFile("TempDataCache-", ".dat");
         String tempFileName = tempFile.getName();
         int length = tempFileName.length();
-        String tempDirName = tempFileName.substring(0,
-                                                    length - ".dat".length());
+        String tempDirName
+            = tempFileName.substring(0, length - ".dat".length());
         File tempDir = new File(tempFile.getParent(), tempDirName);
 
         // create the directory
@@ -227,8 +227,8 @@ public class TemporaryDataCacheTest
 
             int postCount = tempDir.listFiles().length;
             if (preCount > 0) {
-                fail(
-                    "Files already existed in specified directory: " + tempDir);
+                fail("Files already existed in specified directory: "
+                     + tempDir);
             }
             if (maxCount == 0) {
                 fail("Files with prefix were never created in "
@@ -254,8 +254,8 @@ public class TemporaryDataCacheTest
         File tempFile = File.createTempFile("TempDataCache-", ".dat");
         String tempFileName = tempFile.getName();
         int length = tempFileName.length();
-        String tempDirName = tempFileName.substring(0,
-                                                    length - ".dat".length());
+        String tempDirName
+            = tempFileName.substring(0, length - ".dat".length());
         File tempDir = new File(tempFile.getParent(), tempDirName);
 
         // create the directory
@@ -779,7 +779,8 @@ public class TemporaryDataCacheTest
         }
         assertNotNull(filePartClass, "CacheFilePart inner class must exist");
         java.lang.reflect.Constructor<?> ctor
-            = filePartClass.getDeclaredConstructor(File.class, long.class,
+            = filePartClass.getDeclaredConstructor(File.class,
+                                                   long.class,
                                                    long.class);
         ctor.setAccessible(true);
         return ctor.newInstance(f, offset, length);

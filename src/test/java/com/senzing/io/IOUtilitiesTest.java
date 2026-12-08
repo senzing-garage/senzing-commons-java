@@ -127,9 +127,8 @@ public class IOUtilitiesTest
     @ParameterizedTest
     public void readTextFileAsStringTest(String text, String encoding)
     {
-        String testInfo = "text=[ " + text
-            + " ], encoding=[ " + encoding
-            + " ]";
+        String testInfo
+            = "text=[ " + text + " ], encoding=[ " + encoding + " ]";
 
         try {
             File file = File.createTempFile("test-", ".txt");
@@ -339,8 +338,8 @@ public class IOUtilitiesTest
             try (FileOutputStream fos = new FileOutputStream(file);
                  FileOutputStream bomFOS = new FileOutputStream(bomFile))
             {
-                ByteArrayOutputStream baos = new ByteArrayOutputStream(
-                    text.length());
+                ByteArrayOutputStream baos
+                    = new ByteArrayOutputStream(text.length());
                 OutputStreamWriter osw = new OutputStreamWriter(baos, encoding);
                 osw.write(text);
                 osw.flush();
@@ -367,8 +366,8 @@ public class IOUtilitiesTest
                     fos.write(bytes, 0, bytes.length);
                     fos.flush();
 
-                    OutputStreamWriter bomOSW = new OutputStreamWriter(
-                        bomFOS, encoding);
+                    OutputStreamWriter bomOSW
+                        = new OutputStreamWriter(bomFOS, encoding);
                     bomOSW.write(0xFEFF);
                     bomOSW.write(text);
                     bomOSW.flush();
@@ -495,8 +494,8 @@ public class IOUtilitiesTest
     public void createDirectoryIfMissingTest()
     {
         try {
-            File newDirectory = new File("TestDirectory-"
-                                         + System.currentTimeMillis());
+            File newDirectory
+                = new File("TestDirectory-" + System.currentTimeMillis());
             assertFalse(newDirectory.exists(),
                         "New directory already exists: " + newDirectory);
             boolean result = createDirectoryIfMissing(newDirectory);

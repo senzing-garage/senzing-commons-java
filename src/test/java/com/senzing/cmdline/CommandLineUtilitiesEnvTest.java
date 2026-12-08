@@ -48,10 +48,8 @@ public class CommandLineUtilitiesEnvTest
         new EnvironmentVariables("SENZING_ENV_TEST_NAME", "alice").execute(
             () -> {
                 Map<CommandLineOption, CommandLineValue> result
-                    = parseCommandLine(EnvTestOption.class,
-                                       new String[] {},
-                                       EnvTestOption.PARAMETER_PROCESSOR,
-                                       null);
+                    = parseCommandLine(EnvTestOption.class, new String[] {},
+                                       EnvTestOption.PARAMETER_PROCESSOR, null);
 
                 CommandLineValue val = result.get(NAME);
                 assertNotNull(
@@ -123,10 +121,8 @@ public class CommandLineUtilitiesEnvTest
         new EnvironmentVariables("SENZING_ENV_TEST_VERBOSE", "true").execute(
             () -> {
                 Map<CommandLineOption, CommandLineValue> result
-                    = parseCommandLine(EnvTestOption.class,
-                                       new String[] {},
-                                       EnvTestOption.PARAMETER_PROCESSOR,
-                                       null);
+                    = parseCommandLine(EnvTestOption.class, new String[] {},
+                                       EnvTestOption.PARAMETER_PROCESSOR, null);
 
                 assertEquals(List.of("true"),
                              result.get(VERBOSE).getParameters());
@@ -140,10 +136,8 @@ public class CommandLineUtilitiesEnvTest
         new EnvironmentVariables("SENZING_ENV_TEST_VERBOSE", "false").execute(
             () -> {
                 Map<CommandLineOption, CommandLineValue> result
-                    = parseCommandLine(EnvTestOption.class,
-                                       new String[] {},
-                                       EnvTestOption.PARAMETER_PROCESSOR,
-                                       null);
+                    = parseCommandLine(EnvTestOption.class, new String[] {},
+                                       EnvTestOption.PARAMETER_PROCESSOR, null);
 
                 assertEquals(List.of("false"),
                              result.get(VERBOSE).getParameters());
@@ -163,11 +157,10 @@ public class CommandLineUtilitiesEnvTest
             () -> {
                 assertThrows(
                     IllegalArgumentException.class,
-                    () -> parseCommandLine(
-                        EnvTestOption.class,
-                        new String[] {},
-                        EnvTestOption.PARAMETER_PROCESSOR,
-                        null));
+                    () -> parseCommandLine(EnvTestOption.class,
+                                           new String[] {},
+                                           EnvTestOption.PARAMETER_PROCESSOR,
+                                           null));
             });
     }
 
@@ -183,10 +176,8 @@ public class CommandLineUtilitiesEnvTest
                                  "[\"red\", \"green\", \"blue\"]").execute(
             () -> {
                 Map<CommandLineOption, CommandLineValue> result
-                    = parseCommandLine(EnvTestOption.class,
-                                       new String[] {},
-                                       EnvTestOption.PARAMETER_PROCESSOR,
-                                       null);
+                    = parseCommandLine(EnvTestOption.class, new String[] {},
+                                       EnvTestOption.PARAMETER_PROCESSOR, null);
 
                 CommandLineValue val = result.get(TAGS);
                 assertNotNull(val);
@@ -288,10 +279,8 @@ public class CommandLineUtilitiesEnvTest
         new EnvironmentVariables("SENZING_ENV_TEST_COORDS", "x,y").execute(
             () -> {
                 Map<CommandLineOption, CommandLineValue> result
-                    = parseCommandLine(EnvTestOption.class,
-                                       new String[] {},
-                                       EnvTestOption.PARAMETER_PROCESSOR,
-                                       null);
+                    = parseCommandLine(EnvTestOption.class, new String[] {},
+                                       EnvTestOption.PARAMETER_PROCESSOR, null);
 
                 assertEquals(List.of("x", "y"),
                              result.get(COORDS).getParameters());

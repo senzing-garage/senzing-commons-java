@@ -497,7 +497,8 @@ public class ZipUtilitiesTest
         File extractDir = tempDirectory();
         try {
             try (ZipInputStream zis
-                     = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
+                     = new ZipInputStream(new ByteArrayInputStream(zipBytes)))
+            {
                 ZipUtilities.unzip(zis, extractDir);
             }
 
@@ -655,13 +656,15 @@ public class ZipUtilitiesTest
         File zipFile = File.createTempFile("zipslip-", ".zip");
         zipFile.deleteOnExit();
         try (ZipOutputStream zos
-                 = new ZipOutputStream(new FileOutputStream(zipFile))) {
+                 = new ZipOutputStream(new FileOutputStream(zipFile)))
+        {
             zos.putNextEntry(new ZipEntry("../escape.txt"));
             zos.write("pwned".getBytes(StandardCharsets.UTF_8));
             zos.closeEntry();
         }
         try (ZipInputStream zis
-                 = new ZipInputStream(new FileInputStream(zipFile))) {
+                 = new ZipInputStream(new FileInputStream(zipFile)))
+        {
             IOException ex = assertThrows(
                 IOException.class,
                 () -> ZipUtilities.unzip(zis, targetDir),

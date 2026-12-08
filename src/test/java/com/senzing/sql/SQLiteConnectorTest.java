@@ -280,8 +280,8 @@ public class SQLiteConnectorTest
     public void openConnectionReturnsUsableConnection(@TempDir Path tempDir)
         throws SQLException
     {
-        SQLiteConnector connector = new SQLiteConnector(
-            tempDir.resolve("test.db").toString());
+        SQLiteConnector connector
+            = new SQLiteConnector(tempDir.resolve("test.db").toString());
         try (Connection conn = connector.openConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery("SELECT 1"))
@@ -300,14 +300,15 @@ public class SQLiteConnectorTest
     public void openConnectionAppliesDocumentedPragmas(@TempDir Path tempDir)
         throws SQLException
     {
-        SQLiteConnector connector = new SQLiteConnector(
-            tempDir.resolve("pragmas.db").toString());
+        SQLiteConnector connector
+            = new SQLiteConnector(tempDir.resolve("pragmas.db").toString());
         try (Connection conn = connector.openConnection();
              Statement stmt = conn.createStatement())
         {
             assertEquals(1, queryInt(stmt, "PRAGMA foreign_keys"),
                          "foreign_keys must be ON (1) after openConnection");
-            assertEquals("wal", queryString(stmt, "PRAGMA journal_mode"),
+            assertEquals("wal",
+                         queryString(stmt, "PRAGMA journal_mode"),
                          "journal_mode must be WAL");
             assertEquals(1, queryInt(stmt, "PRAGMA synchronous"),
                          "synchronous must be 1 (NORMAL)");
@@ -329,8 +330,8 @@ public class SQLiteConnectorTest
       @TempDir Path tempDir)
         throws SQLException
     {
-        SQLiteConnector connector = new SQLiteConnector(
-            tempDir.resolve("autocommit.db").toString());
+        SQLiteConnector connector
+            = new SQLiteConnector(tempDir.resolve("autocommit.db").toString());
         try (Connection conn = connector.openConnection()) {
             assertFalse(conn.getAutoCommit(),
                         "openConnection must disable auto-commit");

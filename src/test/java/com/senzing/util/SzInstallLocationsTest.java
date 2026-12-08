@@ -254,8 +254,7 @@ public class SzInstallLocationsTest
 
         new SystemErr().execute(() -> {
             IllegalStateException ise = assertThrows(
-                IllegalStateException.class,
-                SzInstallLocations::findLocations);
+                IllegalStateException.class, SzInstallLocations::findLocations);
             assertTrue(
                 ise.getMessage().contains("support directory"),
                 "Expected message to mention support directory: "
@@ -280,8 +279,7 @@ public class SzInstallLocationsTest
 
         new SystemErr().execute(() -> {
             IllegalStateException ise = assertThrows(
-                IllegalStateException.class,
-                SzInstallLocations::findLocations);
+                IllegalStateException.class, SzInstallLocations::findLocations);
             assertTrue(
                 ise.getMessage().contains("resource directory"),
                 "Expected message to mention resource directory: "
@@ -306,8 +304,7 @@ public class SzInstallLocationsTest
 
         new SystemErr().execute(() -> {
             IllegalStateException ise = assertThrows(
-                IllegalStateException.class,
-                SzInstallLocations::findLocations);
+                IllegalStateException.class, SzInstallLocations::findLocations);
             assertTrue(
                 ise.getMessage().contains("config directory"),
                 "Expected message to mention config directory: "
@@ -658,8 +655,8 @@ public class SzInstallLocationsTest
                 {
                     assertTrue(
                         ise.getMessage().contains(fileName),
-                        "Error message must name the missing file "
-                        + fileName + ": " + ise.getMessage());
+                        "Error message must name the missing file " + fileName
+                        + ": " + ise.getMessage());
                 }
             });
         } finally {

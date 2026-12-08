@@ -73,8 +73,8 @@ public class TemporaryDataCacheExtraTest
         throws IOException, InterruptedException
     {
         byte[] data = largeBytes();
-        TemporaryDataCache tdc = new TemporaryDataCache(
-            new ByteArrayInputStream(data));
+        TemporaryDataCache tdc
+            = new TemporaryDataCache(new ByteArrayInputStream(data));
         try {
             tdc.waitUntilAppendingComplete();
 
@@ -106,8 +106,8 @@ public class TemporaryDataCacheExtraTest
         throws IOException, InterruptedException
     {
         byte[] data = largeBytes();
-        TemporaryDataCache tdc = new TemporaryDataCache(
-            new ByteArrayInputStream(data));
+        TemporaryDataCache tdc
+            = new TemporaryDataCache(new ByteArrayInputStream(data));
         try {
             tdc.waitUntilAppendingComplete();
 
@@ -137,8 +137,8 @@ public class TemporaryDataCacheExtraTest
         throws IOException, InterruptedException
     {
         byte[] data = largeBytes();
-        TemporaryDataCache tdc = new TemporaryDataCache(
-            new ByteArrayInputStream(data));
+        TemporaryDataCache tdc
+            = new TemporaryDataCache(new ByteArrayInputStream(data));
         try {
             tdc.waitUntilAppendingComplete();
 
@@ -190,8 +190,8 @@ public class TemporaryDataCacheExtraTest
             // debug logging during consumption, so the redirect must be
             // active before the constructor runs.
             new SystemOut().execute(() -> {
-                TemporaryDataCache tdc = new TemporaryDataCache(
-                    new ByteArrayInputStream(data));
+                TemporaryDataCache tdc
+                    = new TemporaryDataCache(new ByteArrayInputStream(data));
                 try {
                     tdc.waitUntilAppendingComplete();
                     InputStream is = tdc.getInputStream();
@@ -227,8 +227,8 @@ public class TemporaryDataCacheExtraTest
         throws Exception
     {
         byte[] data = largeBytes();
-        TemporaryDataCache tdc = new TemporaryDataCache(
-            new ByteArrayInputStream(data));
+        TemporaryDataCache tdc
+            = new TemporaryDataCache(new ByteArrayInputStream(data));
         try {
             // Wait synchronously for completion, then verify the flag.
             tdc.waitUntilAppendingComplete();
@@ -251,8 +251,8 @@ public class TemporaryDataCacheExtraTest
         throws Exception
     {
         byte[] data = largeBytes();
-        TemporaryDataCache tdc = new TemporaryDataCache(
-            new ByteArrayInputStream(data));
+        TemporaryDataCache tdc
+            = new TemporaryDataCache(new ByteArrayInputStream(data));
         try {
             // Allow up to 30 seconds — the actual consumption is well
             // under a second on any reasonable machine.
@@ -276,8 +276,8 @@ public class TemporaryDataCacheExtraTest
         throws Exception
     {
         byte[] data = largeBytes();
-        TemporaryDataCache tdc = new TemporaryDataCache(
-            new ByteArrayInputStream(data));
+        TemporaryDataCache tdc
+            = new TemporaryDataCache(new ByteArrayInputStream(data));
         try {
             boolean done = tdc.waitUntilAppendingComplete(0L);
             assertTrue(
@@ -303,8 +303,8 @@ public class TemporaryDataCacheExtraTest
         throws Exception
     {
         byte[] data = largeBytes();
-        TemporaryDataCache tdc = new TemporaryDataCache(
-            new ByteArrayInputStream(data));
+        TemporaryDataCache tdc
+            = new TemporaryDataCache(new ByteArrayInputStream(data));
         try {
             tdc.waitUntilAppendingComplete();
 
@@ -403,8 +403,8 @@ public class TemporaryDataCacheExtraTest
         throws IOException, InterruptedException
     {
         byte[] data = largeBytes();
-        TemporaryDataCache tdc = new TemporaryDataCache(
-            new ByteArrayInputStream(data));
+        TemporaryDataCache tdc
+            = new TemporaryDataCache(new ByteArrayInputStream(data));
         tdc.waitUntilAppendingComplete();
 
         InputStream is = tdc.getInputStream();

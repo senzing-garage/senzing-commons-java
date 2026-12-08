@@ -258,8 +258,8 @@ public class ReflectionUtilitiesTest
         String targetType = (numType == null) ? null : numType.getName();
 
         try {
-            Number result = ReflectionUtilities.convertPrimitiveNumber(value,
-                                                                       numType);
+            Number result
+                = ReflectionUtilities.convertPrimitiveNumber(value, numType);
 
             if (exceptionClass != null) {
                 fail("Expected failure when converting " + value
@@ -350,8 +350,8 @@ public class ReflectionUtilitiesTest
         throws Exception
     {
         RestrictableImpl target = new RestrictableImpl();
-        Method restrictedMethod = RestrictableInterface.class.getMethod(
-            "restricted");
+        Method restrictedMethod
+            = RestrictableInterface.class.getMethod("restricted");
 
         RestrictableInterface proxy
             = (RestrictableInterface) ReflectionUtilities.restrictedProxy(
@@ -453,15 +453,15 @@ public class ReflectionUtilitiesTest
         throws Exception
     {
         RestrictableImpl target = new RestrictableImpl();
-        Method restrictedMethod = RestrictableInterface.class.getMethod(
-            "restricted");
+        Method restrictedMethod
+            = RestrictableInterface.class.getMethod("restricted");
 
         RestrictableInterface proxy
             = (RestrictableInterface) ReflectionUtilities.restrictedProxy(
                 target, restrictedMethod);
 
-        Object reproxied = ReflectionUtilities.restrictedProxy(
-            proxy, restrictedMethod);
+        Object reproxied
+            = ReflectionUtilities.restrictedProxy(proxy, restrictedMethod);
         assertSame(
             proxy,
             reproxied,
@@ -478,8 +478,8 @@ public class ReflectionUtilitiesTest
         throws Exception
     {
         RestrictableImpl target = new RestrictableImpl();
-        Method restrictedMethod = RestrictableInterface.class.getMethod(
-            "restricted");
+        Method restrictedMethod
+            = RestrictableInterface.class.getMethod("restricted");
         Method allowedMethod = RestrictableInterface.class.getMethod("allowed");
 
         RestrictableInterface proxy1

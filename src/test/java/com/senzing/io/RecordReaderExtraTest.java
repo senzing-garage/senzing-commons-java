@@ -58,8 +58,8 @@ public class RecordReaderExtraTest
     public void readerAndDataSourceConstructor()
         throws IOException
     {
-        RecordReader rr = new RecordReader(new StringReader("{\"a\":1}\n"),
-                                           "TEST");
+        RecordReader rr
+            = new RecordReader(new StringReader("{\"a\":1}\n"), "TEST");
         JsonObject rec = rr.readRecord();
         // The dataSource is applied via the null-key mapping.
         assertEquals("TEST", rec.getString("DATA_SOURCE"));
@@ -80,8 +80,8 @@ public class RecordReaderExtraTest
     public void readerDataSourceAndSourceIdConstructor()
         throws IOException
     {
-        RecordReader rr = new RecordReader(new StringReader("{\"a\":1}\n"),
-                                           "DS", "SRC");
+        RecordReader rr
+            = new RecordReader(new StringReader("{\"a\":1}\n"), "DS", "SRC");
         JsonObject rec = rr.readRecord();
         assertEquals("DS", rec.getString("DATA_SOURCE"));
         assertEquals("SRC", rec.getString("SOURCE_ID"));
@@ -165,8 +165,8 @@ public class RecordReaderExtraTest
     public void formatInferredJsonArrayFromOpenBracket()
         throws IOException
     {
-        RecordReader rr = new RecordReader(
-            new StringReader("[{\"a\":1},{\"a\":2}]"));
+        RecordReader rr
+            = new RecordReader(new StringReader("[{\"a\":1},{\"a\":2}]"));
         assertEquals(RecordReader.Format.JSON, rr.getFormat());
 
         JsonObject r1 = rr.readRecord();

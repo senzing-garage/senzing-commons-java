@@ -178,8 +178,8 @@ public class JsonUtilitiesExtraTest
         JsonObject obj = buildObject(job -> add(job, "k", inner));
         assertEquals(1, obj.getJsonObject("k").getInt("x"));
 
-        JsonObject nul = buildObject(
-            job -> add(job, "k", (JsonObjectBuilder) null));
+        JsonObject nul
+            = buildObject(job -> add(job, "k", (JsonObjectBuilder) null));
         assertTrue(nul.isNull("k"),
                    "Null JsonObjectBuilder must add JSON null");
     }
@@ -191,8 +191,8 @@ public class JsonUtilitiesExtraTest
         JsonObject obj = buildObject(job -> add(job, "k", inner));
         assertEquals("a", obj.getJsonArray("k").getString(0));
 
-        JsonObject nul = buildObject(
-            job -> add(job, "k", (JsonArrayBuilder) null));
+        JsonObject nul
+            = buildObject(job -> add(job, "k", (JsonArrayBuilder) null));
         assertTrue(nul.isNull("k"));
     }
 
@@ -275,8 +275,8 @@ public class JsonUtilitiesExtraTest
     @Test
     public void addJobBigDecimal()
     {
-        JsonObject obj = buildObject(
-            job -> add(job, "k", new BigDecimal("1.23")));
+        JsonObject obj
+            = buildObject(job -> add(job, "k", new BigDecimal("1.23")));
         assertEquals(new BigDecimal("1.23"),
                      obj.getJsonNumber("k").bigDecimalValue());
 
@@ -419,8 +419,8 @@ public class JsonUtilitiesExtraTest
     @Test
     public void addJabBigInteger()
     {
-        JsonArray arr = buildArray(
-            jab -> add(jab, new BigInteger("99999999999999999")));
+        JsonArray arr
+            = buildArray(jab -> add(jab, new BigInteger("99999999999999999")));
         assertEquals(new BigInteger("99999999999999999"),
                      arr.getJsonNumber(0).bigIntegerValue());
 

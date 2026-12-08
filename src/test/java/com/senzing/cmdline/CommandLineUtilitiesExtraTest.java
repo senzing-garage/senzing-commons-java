@@ -206,8 +206,8 @@ public class CommandLineUtilitiesExtraTest
                                             Object processedValue,
                                             List<String> params)
     {
-        return new CommandLineValue(source, option, specifier, processedValue,
-                                    params);
+        return new CommandLineValue(source, option, specifier,
+                                    processedValue, params);
     }
 
     @Test
@@ -356,8 +356,8 @@ public class CommandLineUtilitiesExtraTest
 
         JsonObjectBuilder job = Json.createObjectBuilder();
         Map<CommandLineOption, Object> resultMap = new LinkedHashMap<>();
-        Map<CommandLineOption, Object> returned = processCommandLine(
-            input, resultMap, job, null);
+        Map<CommandLineOption, Object> returned
+            = processCommandLine(input, resultMap, job, null);
 
         assertSame(resultMap, returned,
                    "Should return the supplied result map when non-null");
@@ -379,8 +379,8 @@ public class CommandLineUtilitiesExtraTest
                       Boolean.TRUE,
                       List.of()));
 
-        Map<CommandLineOption, Object> result = processCommandLine(
-            input, null, (StringBuilder) null);
+        Map<CommandLineOption, Object> result
+            = processCommandLine(input, null, (StringBuilder) null);
 
         assertNotNull(result, "Null result map arg should yield a fresh map");
         assertEquals(Boolean.TRUE, result.get(VERBOSE));
@@ -401,8 +401,8 @@ public class CommandLineUtilitiesExtraTest
                       List.of()));
 
         Map<CommandLineOption, Object> result = new LinkedHashMap<>();
-        Map<CommandLineOption, Object> returned = processCommandLine(
-            input, result, null, null);
+        Map<CommandLineOption, Object> returned
+            = processCommandLine(input, result, null, null);
 
         assertSame(result, returned);
         assertEquals(Boolean.TRUE, returned.get(VERBOSE));

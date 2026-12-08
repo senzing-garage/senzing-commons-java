@@ -331,8 +331,8 @@ public class SzUtilitiesTest
     {
         System.setProperty("senzing.path", install.root().toString());
 
-        SQLiteConnector connector = new SQLiteConnector(
-            tempDir.resolve("schema.db").toString());
+        SQLiteConnector connector
+            = new SQLiteConnector(tempDir.resolve("schema.db").toString());
         try (Connection conn = connector.openConnection()) {
             boolean created = SzUtilities.ensureSenzingSQLiteSchema(conn);
             assertTrue(created,

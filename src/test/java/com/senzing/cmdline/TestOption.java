@@ -210,7 +210,7 @@ public enum TestOption implements CommandLineOption<TestOption, TestOption>
             if (!(option instanceof TestOption)) {
                 throw new IllegalArgumentException(
                     "Unhandled command-line option: "
-                        + option.getCommandLineFlag() + " / " + option);
+                    + option.getCommandLineFlag() + " / " + option);
             }
             TestOption testOption = (TestOption) option;
             switch (testOption) {
@@ -228,8 +228,8 @@ public enum TestOption implements CommandLineOption<TestOption, TestOption>
                     if ("true".equalsIgnoreCase(boolText)) return Boolean.TRUE;
                     throw new IllegalArgumentException(
                         "The specified parameter for "
-                            + option.getCommandLineFlag()
-                            + " must be true or false: " + params.get(0));
+                        + option.getCommandLineFlag()
+                        + " must be true or false: " + params.get(0));
 
                 case CONFIG:
                     {
@@ -249,7 +249,7 @@ public enum TestOption implements CommandLineOption<TestOption, TestOption>
                         if (tokens.length != 2) {
                             throw new IllegalArgumentException(
                                 "Expected format <interface>:<port>.  "
-                                    + "Received: " + params.get(0));
+                                + "Received: " + params.get(0));
                         }
                         InetAddress address = parseInterface(tokens[0]);
                         int port = parsePort(tokens[1]);
@@ -263,7 +263,7 @@ public enum TestOption implements CommandLineOption<TestOption, TestOption>
                 default:
                     throw new IllegalArgumentException(
                         "Unhandled command line option: "
-                            + option.getCommandLineFlag() + " / " + option);
+                        + option.getCommandLineFlag() + " / " + option);
             }
         }
 

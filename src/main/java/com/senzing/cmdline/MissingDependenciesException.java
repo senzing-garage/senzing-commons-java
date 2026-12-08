@@ -109,8 +109,8 @@ public class MissingDependenciesException extends SpecifiedOptionException
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
 
-        String sourceDescriptor = SpecifiedOption.sourceDescriptor(
-            source, option, specifier);
+        String sourceDescriptor
+            = SpecifiedOption.sourceDescriptor(source, option, specifier);
 
         pw.println("Dependent options for the " + sourceDescriptor
                    + " are missing.");
