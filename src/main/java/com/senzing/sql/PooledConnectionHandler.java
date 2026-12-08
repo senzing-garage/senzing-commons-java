@@ -264,8 +264,8 @@ class PooledConnectionHandler implements InvocationHandler
             && "java.sql".equals(returnType.getPackageName()))
         {
             // create a sub-handler to handle the proxying the result
-            InvocationHandler subHandler = new PooledConnectionHandler(this,
-                                                                       result);
+            InvocationHandler subHandler
+                = new PooledConnectionHandler(this, result);
 
             // create the array of interfaces to proxy
             Class[] interfaces = { method.getReturnType() };
@@ -284,8 +284,8 @@ class PooledConnectionHandler implements InvocationHandler
      */
     public String getDiagnosticInfo()
     {
-        long duration = (System.nanoTime() - this.createdTimeNanos)
-            / ONE_MILLION;
+        long duration
+            = (System.nanoTime() - this.createdTimeNanos) / ONE_MILLION;
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
 

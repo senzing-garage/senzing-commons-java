@@ -54,8 +54,8 @@ public class AsyncWorkerPoolExtraTest
                 "Second execute should return the previous" + " AsyncResult");
 
             // getValue on the failed result must rethrow.
-            Exception thrown = assertThrows(Exception.class,
-                                            previous::getValue);
+            Exception thrown
+                = assertThrows(Exception.class, previous::getValue);
             assertSame(
                 expected,
                 thrown,

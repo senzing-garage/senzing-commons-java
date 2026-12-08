@@ -145,8 +145,8 @@ public class PropertyReflectorExtraTest
     @Test
     public void toJsonObjectCollectionElementsDispatchAllTypes()
     {
-        JsonObject json = PropertyReflector.toJsonObject(
-            new CollectionElementBean());
+        JsonObject json
+            = PropertyReflector.toJsonObject(new CollectionElementBean());
 
         JsonArray arr = json.getJsonArray("elements");
         // 13 elements: null, Integer, Short, Long, Float, Double, Boolean,
@@ -223,8 +223,8 @@ public class PropertyReflectorExtraTest
     public void buildJsonObjectPublicOverloadAddsToBuilder()
     {
         JsonObjectBuilder builder = Json.createObjectBuilder();
-        JsonObjectBuilder ret = PropertyReflector.buildJsonObject(
-            builder, new NestedBean());
+        JsonObjectBuilder ret
+            = PropertyReflector.buildJsonObject(builder, new NestedBean());
         assertSame(builder, ret,
                    "buildJsonObject should return the supplied builder");
 

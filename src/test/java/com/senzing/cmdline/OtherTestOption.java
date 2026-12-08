@@ -157,7 +157,7 @@ public enum OtherTestOption
             if (!(option instanceof OtherTestOption)) {
                 throw new IllegalArgumentException(
                     "Unhandled command-line option: "
-                        + option.getCommandLineFlag() + " / " + option);
+                    + option.getCommandLineFlag() + " / " + option);
             }
             OtherTestOption testOption = (OtherTestOption) option;
             switch (testOption) {
@@ -174,8 +174,8 @@ public enum OtherTestOption
                     if ("true".equalsIgnoreCase(boolText)) return Boolean.TRUE;
                     throw new IllegalArgumentException(
                         "The specified parameter for "
-                            + option.getCommandLineFlag()
-                            + " must be true or false: " + params.get(0));
+                        + option.getCommandLineFlag()
+                        + " must be true or false: " + params.get(0));
 
                 case INPUT:
                 case OUTPUT:
@@ -184,7 +184,7 @@ public enum OtherTestOption
                         if (!configFile.exists()) {
                             throw new IllegalArgumentException(
                                 "Specified config file does not exist: "
-                                    + configFile);
+                                + configFile);
                         }
                         return configFile;
                     }
@@ -192,7 +192,7 @@ public enum OtherTestOption
                 default:
                     throw new IllegalArgumentException(
                         "Unhandled command line option: "
-                            + option.getCommandLineFlag() + " / " + option);
+                        + option.getCommandLineFlag() + " / " + option);
             }
         }
 

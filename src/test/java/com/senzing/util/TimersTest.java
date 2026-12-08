@@ -149,8 +149,8 @@ public class TimersTest
             long start = milliTime();
             Timers timers = new Timers(timerNames);
 
-            Set<String> timerNameSet = new LinkedHashSet<>(
-                Arrays.asList(timerNames));
+            Set<String> timerNameSet
+                = new LinkedHashSet<>(Arrays.asList(timerNames));
 
             for (String timerName : timerNameSet) {
                 assertTrue(
@@ -327,8 +327,8 @@ public class TimersTest
             long start = milliTime();
             Timers timers = new Timers(timerNames);
 
-            Set<String> timerNameSet = new LinkedHashSet<>(
-                Arrays.asList(timerNames));
+            Set<String> timerNameSet
+                = new LinkedHashSet<>(Arrays.asList(timerNames));
 
             for (String timerName : timerNameSet) {
                 assertTrue(

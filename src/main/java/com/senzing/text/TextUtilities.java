@@ -107,8 +107,8 @@ public class TextUtilities
         if (minCount > maxCount) {
             throw new IllegalArgumentException(
                 "The specified minimum count cannot be greater than"
-                    + " the maximum count.  minCount=[ " + minCount
-                    + " ], maxCount=[ " + maxCount + " ]");
+                + " the maximum count.  minCount=[ " + minCount
+                + " ], maxCount=[ " + maxCount + " ]");
         }
 
         // determine the count

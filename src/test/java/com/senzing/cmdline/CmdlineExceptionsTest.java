@@ -229,8 +229,8 @@ public class CmdlineExceptionsTest
     @Test
     public void unrecognizedOptionRetainsOptionString()
     {
-        UnrecognizedOptionException ex = new UnrecognizedOptionException(
-            "--foo");
+        UnrecognizedOptionException ex
+            = new UnrecognizedOptionException("--foo");
 
         assertEquals("--foo", ex.getOption(),
                      "getOption() should preserve constructor argument");
@@ -241,8 +241,8 @@ public class CmdlineExceptionsTest
     @Test
     public void unrecognizedOptionWithMessage()
     {
-        UnrecognizedOptionException ex = new UnrecognizedOptionException(
-            "--bar", "no such option");
+        UnrecognizedOptionException ex
+            = new UnrecognizedOptionException("--bar", "no such option");
 
         assertEquals("--bar", ex.getOption());
         assertEquals("no such option", ex.getMessage());

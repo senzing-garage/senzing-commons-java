@@ -249,7 +249,7 @@ public class PropertyReflector<T>
             // if we get here then no method was found
             throw new NullPointerException(
                 "The specified value for the property (" + propertyKey
-                    + ") cannot " + "be null.");
+                + ") cannot " + "be null.");
         }
 
         // get the value type
@@ -320,12 +320,12 @@ public class PropertyReflector<T>
             // values
             throw new NullPointerException(
                 "The specified value for the property (" + propertyKey
-                    + ") cannot " + "be null.");
+                + ") cannot " + "be null.");
         } else {
             throw new ClassCastException(
                 "The specified value for the property (" + propertyKey
-                    + ") was not " + "of a valid type: "
-                    + propertyValue.getClass().getName());
+                + ") was not " + "of a valid type: "
+                + propertyValue.getClass().getName());
         }
     }
 

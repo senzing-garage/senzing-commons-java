@@ -59,7 +59,7 @@ public class WorkerThreadPool
         if (size < 1) {
             throw new IllegalArgumentException(
                 "The thread-pool size must be a positive number.  size=[ "
-                    + size + " ]");
+                + size + " ]");
         }
         this.available = new LinkedList<>();
         this.allThreads = new LinkedList<>();
@@ -161,7 +161,7 @@ public class WorkerThreadPool
             if (this.isClosed()) {
                 throw new IllegalStateException(
                     "This WorkerThreadPool has already been marked "
-                        + "as closed and the threads have been shutdown.");
+                    + "as closed and the threads have been shutdown.");
             }
 
             // wait for an available worker thread
@@ -278,12 +278,12 @@ public class WorkerThreadPool
             if (accessToken != null && this.pauseToken == null) {
                 throw new IllegalStateException(
                     "This WorkerThreadPool is NOT currently in a "
-                        + "paused state.  Cannot resume.");
+                    + "paused state.  Cannot resume.");
             }
             if (accessToken != null && this.pauseToken != accessToken) {
                 throw new IllegalArgumentException(
                     "The specified access token is not valid "
-                        + "for unpausing this WorkerThreadPool instance.");
+                    + "for unpausing this WorkerThreadPool instance.");
             }
             // resume
             this.pauseToken = null;

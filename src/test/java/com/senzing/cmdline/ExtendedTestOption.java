@@ -132,7 +132,7 @@ public enum ExtendedTestOption
             if (!(option instanceof ExtendedTestOption)) {
                 throw new IllegalArgumentException(
                     "Unhandled command-line option: "
-                        + option.getCommandLineFlag() + " / " + option);
+                    + option.getCommandLineFlag() + " / " + option);
             }
 
             ExtendedTestOption testOption = (ExtendedTestOption) option;
@@ -144,7 +144,7 @@ public enum ExtendedTestOption
                 default:
                     throw new IllegalArgumentException(
                         "Unhandled command line option: "
-                            + option.getCommandLineFlag() + " / " + option);
+                        + option.getCommandLineFlag() + " / " + option);
             }
         }
     }

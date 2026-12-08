@@ -133,8 +133,8 @@ public class RecordReaderTest
         JsonArray recordArraySansDS = jab.build();
 
         this.jsonRecords = JsonUtilities.toJsonText(recordArray, true);
-        this.jsonRecordsSansDS = JsonUtilities.toJsonText(recordArraySansDS,
-                                                          true);
+        this.jsonRecordsSansDS
+            = JsonUtilities.toJsonText(recordArraySansDS, true);
 
         sw = new StringWriter();
         pw = new PrintWriter(sw);
@@ -497,8 +497,8 @@ public class RecordReaderTest
     public void autoDetectSkipsLeadingWhitespace()
         throws IOException
     {
-        RecordReader reader = new RecordReader(
-            new StringReader("\n\t\r   [ {\"X\":1} ]"));
+        RecordReader reader
+            = new RecordReader(new StringReader("\n\t\r   [ {\"X\":1} ]"));
         assertSame(RecordReader.Format.JSON, reader.getFormat());
     }
 
@@ -637,8 +637,8 @@ public class RecordReaderTest
         throws IOException
     {
         String text = "DATA_SOURCE,NAME\nX,alpha\nY,beta\n";
-        RecordReader reader = new RecordReader(RecordReader.Format.CSV,
-                                               new StringReader(text));
+        RecordReader reader
+            = new RecordReader(RecordReader.Format.CSV, new StringReader(text));
         assertNotNull(reader.readRecord());
         assertNull(reader.getErrorLineNumber());
     }

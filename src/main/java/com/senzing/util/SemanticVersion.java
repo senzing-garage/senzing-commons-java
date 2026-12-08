@@ -33,8 +33,8 @@ public class SemanticVersion implements Comparable<SemanticVersion>
      * their corresponding string suffix representations for use in
      * reconstructing the version string via {@link #toString()}.
      */
-    private static final Map<Integer, String> SUFFIX_MAP = Map.of(
-        RC_VALUE, "-rc", BETA_VALUE, "-beta", ALPHA_VALUE, "-alpha");
+    private static final Map<Integer, String> SUFFIX_MAP
+        = Map.of(RC_VALUE, "-rc", BETA_VALUE, "-beta", ALPHA_VALUE, "-alpha");
 
     /**
      * The {@link List} of version parts.
@@ -84,13 +84,12 @@ public class SemanticVersion implements Comparable<SemanticVersion>
                         if (hasSuffix) {
                             throw new IllegalArgumentException(
                                 "Multiple pre-release suffixes are not "
-                                    + "allowed: " + versionString);
+                                + "allowed: " + versionString);
                         }
                         if (this.versionParts.isEmpty()) {
                             throw new IllegalArgumentException(
                                 "Pre-release suffix must follow at least "
-                                    + "one numeric version part: "
-                                    + versionString);
+                                + "one numeric version part: " + versionString);
                         }
                         hasSuffix = true;
                         this.versionParts.add(
@@ -103,7 +102,7 @@ public class SemanticVersion implements Comparable<SemanticVersion>
                         if (part < 0) {
                             throw new IllegalArgumentException(
                                 "Negative version part " + "is not allowed: "
-                                    + part);
+                                + part);
                         }
                         this.versionParts.add(part);
                         break;

@@ -197,7 +197,7 @@ public class Registry<T>
         if (token != expected) {
             throw new NoPermissionException(
                 "The specified token does not match " + "the specified name: "
-                    + name);
+                + name);
         }
         this.bindingMap.remove(name);
         this.tokenMap.remove(name);

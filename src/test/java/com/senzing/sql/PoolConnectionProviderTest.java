@@ -147,10 +147,10 @@ public class PoolConnectionProviderTest
 
             // a no-wait provider must fail because the only connection is
             // already leased
-            PoolConnectionProvider provider = new PoolConnectionProvider(pool,
-                                                                         0L);
-            SQLException sqe = assertThrows(SQLException.class,
-                                            provider::getConnection);
+            PoolConnectionProvider provider
+                = new PoolConnectionProvider(pool, 0L);
+            SQLException sqe
+                = assertThrows(SQLException.class, provider::getConnection);
             assertTrue(
                 sqe.getMessage().contains("could not be obtained"),
                 "SQLException message must mention the failure: "

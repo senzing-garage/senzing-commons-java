@@ -230,8 +230,8 @@ public class RecordReader
     public RecordReader(Reader reader, String dataSource, String sourceId)
         throws IOException
     {
-        this(null, reader, Collections.singletonMap(null, dataSource),
-             sourceId);
+        this(null, reader,
+             Collections.singletonMap(null, dataSource), sourceId);
     }
 
     /**
@@ -255,8 +255,8 @@ public class RecordReader
                       String  sourceId)
         throws IOException
     {
-        this(format, reader, Collections.singletonMap(null, dataSource),
-             sourceId);
+        this(format, reader,
+             Collections.singletonMap(null, dataSource), sourceId);
     }
 
     /**
@@ -401,12 +401,12 @@ public class RecordReader
         if (this.format != null) {
             switch (this.format) {
                 case JSON:
-                    this.recordProvider = new JsonArrayRecordProvider(
-                        this.reader);
+                    this.recordProvider
+                        = new JsonArrayRecordProvider(this.reader);
                     break;
                 case JSON_LINES:
-                    this.recordProvider = new JsonLinesRecordProvider(
-                        this.reader);
+                    this.recordProvider
+                        = new JsonLinesRecordProvider(this.reader);
                     break;
                 case CSV:
                     this.recordProvider = new CsvRecordProvider(this.reader);
@@ -436,8 +436,8 @@ public class RecordReader
                     String value = entry.getValue().trim().toUpperCase();
                     this.dataSourceMap.put(key, value);
                 });
-                this.dataSourceMap = Collections.unmodifiableMap(
-                    this.dataSourceMap);
+                this.dataSourceMap
+                    = Collections.unmodifiableMap(this.dataSourceMap);
             }
         } catch (NullPointerException e) {
             System.err.println("DATA SOURCE MAP: " + dataSourceMap);
@@ -577,8 +577,8 @@ public class RecordReader
          */
         public JsonArrayRecordProvider(Reader reader)
         {
-            JsonParserFactory jpf = Json.createParserFactory(
-                Collections.emptyMap());
+            JsonParserFactory jpf
+                = Json.createParserFactory(Collections.emptyMap());
             JsonParser jp = jpf.createParser(reader);
             jp.next();
             this.recordIter = jp.getArrayStream()
@@ -607,8 +607,8 @@ public class RecordReader
                         System.out.println("LOCATION: " + jpe.getLocation());
                         System.out.println("LINE NUMBER: "
                                            + jpe.getLocation().getLineNumber());
-                        this.errorLineNumber = jpe.getLocation()
-                                                  .getLineNumber();
+                        this.errorLineNumber
+                            = jpe.getLocation().getLineNumber();
                     }
                     this.errant = true;
                     throw e;

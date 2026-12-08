@@ -121,8 +121,8 @@ public class ReflectionUtilities
         @Override
         public Object invoke(Object proxy, Method method, Object[] args)
         {
-            final Object monitor = (this.monitor == null)
-                ? proxy : this.monitor;
+            final Object monitor
+                = (this.monitor == null) ? proxy : this.monitor;
             synchronized (monitor) {
                 try {
                     return method.invoke(this.target, args);
@@ -201,8 +201,8 @@ public class ReflectionUtilities
         {
             throw new IllegalArgumentException(
                 "The specified target number type must extend "
-                    + "java.lang.Number and have a corresponding "
-                    + "primitive numeric type: " + numType.getName());
+                + "java.lang.Number and have a corresponding "
+                + "primitive numeric type: " + numType.getName());
         }
 
         // if a null value was specified then return null
@@ -281,20 +281,19 @@ public class ReflectionUtilities
         if (!proxyInterface.isInterface()) {
             throw new IllegalArgumentException(
                 "The specified proxy class is not an interface: "
-                    + proxyInterface.getName());
+                + proxyInterface.getName());
         }
         if (!proxyInterface.isAssignableFrom(targetObject.getClass())) {
             throw new IllegalArgumentException(
                 "The specified target object does not implement the "
-                    + "specified proxy interface.  proxyInterface=[ "
-                    + proxyInterface.getName() + " ], "
-                    + "targetObjectClass=[ "
-                    + targetObject.getClass().getName() + " ]");
+                + "specified proxy interface.  proxyInterface=[ "
+                + proxyInterface.getName() + " ], " + "targetObjectClass=[ "
+                + targetObject.getClass().getName() + " ]");
         }
         ClassLoader classLoader = targetObject.getClass().getClassLoader();
         Class<?>[] interfaces = { proxyInterface };
-        SynchronizedHandler handler = new SynchronizedHandler(targetObject,
-                                                              monitor);
+        SynchronizedHandler handler
+            = new SynchronizedHandler(targetObject, monitor);
 
         return (I) Proxy.newProxyInstance(classLoader, interfaces, handler);
     }
@@ -324,8 +323,8 @@ public class ReflectionUtilities
                                   Set<Method>  restrictedMethods)
         {
             this.targetObject = targetObject;
-            this.restrictedMethods = Collections.unmodifiableSet(
-                restrictedMethods);
+            this.restrictedMethods
+                = Collections.unmodifiableSet(restrictedMethods);
         }
 
         /**
@@ -407,8 +406,8 @@ public class ReflectionUtilities
 
                 // we know they differ even if the name
                 // is the same, so force difference
-                diff = System.identityHashCode(r1)
-                    - System.identityHashCode(r2);
+                diff
+                    = System.identityHashCode(r1) - System.identityHashCode(r2);
                 return diff;
             }
 
@@ -526,8 +525,8 @@ public class ReflectionUtilities
         // check if we already have a restricted proxy
         if (Proxy.isProxyClass(targetObject.getClass())) {
             // get the invocation handler
-            InvocationHandler handler = Proxy.getInvocationHandler(
-                targetObject);
+            InvocationHandler handler
+                = Proxy.getInvocationHandler(targetObject);
 
             // check if the handler is a RestrictedHandler
             if (handler instanceof RestrictedHandler) {
@@ -569,11 +568,8 @@ public class ReflectionUtilities
         if (interfaceSet.size() == 0) {
             throw new IllegalArgumentException(
                 "The specified target object does not implement any interfaces "
-                    + "to proxy.  class=[ "
-                    + targetObject.getClass().getName()
-                    + " ], targetObject=[ "
-                    + targetObject
-                    + " ]");
+                + "to proxy.  class=[ " + targetObject.getClass().getName()
+                + " ], targetObject=[ " + targetObject + " ]");
         }
         interfaces = interfaceSet.toArray(interfaces);
 
@@ -586,8 +582,8 @@ public class ReflectionUtilities
         }
 
         // create restricted handler
-        RestrictedHandler handler = new RestrictedHandler(targetObject,
-                                                          methodSet);
+        RestrictedHandler handler
+            = new RestrictedHandler(targetObject, methodSet);
 
         // create the proxy
         return Proxy.newProxyInstance(classLoader, interfaces, handler);

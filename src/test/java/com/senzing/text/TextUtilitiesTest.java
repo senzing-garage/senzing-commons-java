@@ -85,8 +85,8 @@ public class TextUtilitiesTest
             }
         } catch (Exception e) {
             e.printStackTrace();
-            fail(
-                "boundedRandomPrintableTextTest() failed with exception: " + e);
+            fail("boundedRandomPrintableTextTest() failed with exception: "
+                 + e);
         }
     }
 

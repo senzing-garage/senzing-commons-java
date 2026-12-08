@@ -28,15 +28,15 @@ public class ChunkedEncodingInputStreamTest
             byte[] CRLF = "\r\n".getBytes("ASCII");
             byte[] data = text.getBytes("UTF-8");
             ByteArrayInputStream bais = new ByteArrayInputStream(data);
-            ByteArrayOutputStream baos = new ByteArrayOutputStream(data.length
-                                                                   * 2);
+            ByteArrayOutputStream baos
+                = new ByteArrayOutputStream(data.length * 2);
 
             int totalLength = data.length;
             int minChunkSize = totalLength / 5;
             int remaining = totalLength;
             while (remaining > 0) {
-                int count = Math.min((PRNG.nextInt(minChunkSize) + 2) * 2,
-                                     remaining);
+                int count
+                    = Math.min((PRNG.nextInt(minChunkSize) + 2) * 2, remaining);
                 String hexSize = Integer.toString(count, 16).toUpperCase();
                 byte[] buffer = bais.readNBytes(count);
                 baos.write(hexSize.getBytes("ASCII"));
@@ -67,8 +67,8 @@ public class ChunkedEncodingInputStreamTest
             byte[] chunks = encodeChunks(text);
 
             ByteArrayInputStream bais = new ByteArrayInputStream(chunks);
-            ChunkedEncodingInputStream ceis = new ChunkedEncodingInputStream(
-                bais);
+            ChunkedEncodingInputStream ceis
+                = new ChunkedEncodingInputStream(bais);
 
             int available = 0;
             do {
@@ -107,8 +107,8 @@ public class ChunkedEncodingInputStreamTest
             byte[] chunks = encodeChunks(text);
 
             TestInputStream tis = new TestInputStream(chunks);
-            ChunkedEncodingInputStream ceis = new ChunkedEncodingInputStream(
-                tis);
+            ChunkedEncodingInputStream ceis
+                = new ChunkedEncodingInputStream(tis);
 
             assertFalse(tis.isClosed(),
                         "Pre-condition false, test stream closed.");
@@ -151,8 +151,8 @@ public class ChunkedEncodingInputStreamTest
             byte[] chunks = encodeChunks(text);
 
             TestInputStream tis = new TestInputStream(chunks);
-            ChunkedEncodingInputStream ceis = new ChunkedEncodingInputStream(
-                tis);
+            ChunkedEncodingInputStream ceis
+                = new ChunkedEncodingInputStream(tis);
 
             ceis.mark(10);
             fail("ChunkedEncodingInputStream.mark() succeeded "
@@ -173,8 +173,8 @@ public class ChunkedEncodingInputStreamTest
             byte[] chunks = encodeChunks(text);
 
             TestInputStream tis = new TestInputStream(chunks);
-            ChunkedEncodingInputStream ceis = new ChunkedEncodingInputStream(
-                tis);
+            ChunkedEncodingInputStream ceis
+                = new ChunkedEncodingInputStream(tis);
 
             assertFalse(
                 ceis.markSupported(),
@@ -196,10 +196,10 @@ public class ChunkedEncodingInputStreamTest
             byte[] chunks = encodeChunks(text);
 
             ByteArrayInputStream bais = new ByteArrayInputStream(chunks);
-            ChunkedEncodingInputStream ceis = new ChunkedEncodingInputStream(
-                bais);
-            ByteArrayOutputStream baos = new ByteArrayOutputStream(
-                bytes.length);
+            ChunkedEncodingInputStream ceis
+                = new ChunkedEncodingInputStream(bais);
+            ByteArrayOutputStream baos
+                = new ByteArrayOutputStream(bytes.length);
 
             for (int readByte = ceis.read();
                  readByte >= 0;
@@ -229,10 +229,10 @@ public class ChunkedEncodingInputStreamTest
             byte[] chunks = encodeChunks(text);
 
             ByteArrayInputStream bais = new ByteArrayInputStream(chunks);
-            ChunkedEncodingInputStream ceis = new ChunkedEncodingInputStream(
-                bais);
-            ByteArrayOutputStream baos = new ByteArrayOutputStream(
-                bytes.length);
+            ChunkedEncodingInputStream ceis
+                = new ChunkedEncodingInputStream(bais);
+            ByteArrayOutputStream baos
+                = new ByteArrayOutputStream(bytes.length);
 
             byte[] buffer = new byte[100];
             for (int readCount = ceis.read(buffer, 0, buffer.length);
@@ -261,8 +261,8 @@ public class ChunkedEncodingInputStreamTest
             byte[] chunks = encodeChunks(text);
 
             TestInputStream tis = new TestInputStream(chunks);
-            ChunkedEncodingInputStream ceis = new ChunkedEncodingInputStream(
-                tis);
+            ChunkedEncodingInputStream ceis
+                = new ChunkedEncodingInputStream(tis);
 
             ceis.mark(10);
             fail("ChunkedEncodingInputStream.reset() succeeded "
@@ -285,10 +285,10 @@ public class ChunkedEncodingInputStreamTest
             byte[] chunks = encodeChunks(text);
 
             ByteArrayInputStream bais = new ByteArrayInputStream(chunks);
-            ChunkedEncodingInputStream ceis = new ChunkedEncodingInputStream(
-                bais);
-            ByteArrayOutputStream baos = new ByteArrayOutputStream(
-                bytes.length);
+            ChunkedEncodingInputStream ceis
+                = new ChunkedEncodingInputStream(bais);
+            ByteArrayOutputStream baos
+                = new ByteArrayOutputStream(bytes.length);
 
             // skip 100 bytes
             long result = ceis.skip(100L);

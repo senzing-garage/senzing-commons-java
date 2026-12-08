@@ -129,7 +129,7 @@ public class Timers
                 if (initialTimer == null) {
                     throw new NullPointerException(
                         "Timer cannot have a null name: "
-                            + (Arrays.asList(initialTimers)));
+                        + (Arrays.asList(initialTimers)));
                 }
 
                 // check for a duplicate

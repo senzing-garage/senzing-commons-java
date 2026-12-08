@@ -51,8 +51,8 @@ public class ZipUtilities
     {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            ByteArrayInputStream bais = new ByteArrayInputStream(
-                compressedData);
+            ByteArrayInputStream bais
+                = new ByteArrayInputStream(compressedData);
             byte[] buffer = new byte[8192];
             try (InflaterInputStream iis = new InflaterInputStream(bais)) {
                 for (int readCount = iis.read(buffer);
@@ -170,8 +170,8 @@ public class ZipUtilities
     {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            ByteArrayInputStream bais = new ByteArrayInputStream(
-                compressedData);
+            ByteArrayInputStream bais
+                = new ByteArrayInputStream(compressedData);
             byte[] buffer = new byte[8192];
             try (GZIPInputStream gzis = new GZIPInputStream(bais)) {
                 for (int readCount = gzis.read(buffer);
@@ -397,7 +397,7 @@ public class ZipUtilities
             {
                 throw new IOException(
                     "Refusing to extract zip entry outside target "
-                        + "directory: " + zipEntry.getName());
+                    + "directory: " + zipEntry.getName());
             }
             if (directory) {
                 targetFile.mkdirs();
