@@ -582,10 +582,8 @@ public class ReflectionUtilitiesTest
     public void methodComparatorOrdersByReturnTypeWhenNamesMatch()
         throws Exception
     {
-        Method aAlpha = CompA.class.getMethod("alpha");
-        // returns void
-        Method bAlpha = CompB.class.getMethod("alpha");
-        // returns int
+        Method aAlpha = CompA.class.getMethod("alpha");  // returns void
+        Method bAlpha = CompB.class.getMethod("alpha");  // returns int
         int expected = "void".compareTo("int");
         int actual = methodComparator().compare(aAlpha, bAlpha);
         assertEquals(Integer.signum(expected), Integer.signum(actual));
@@ -600,10 +598,8 @@ public class ReflectionUtilitiesTest
     public void methodComparatorOrdersByParamCount()
         throws Exception
     {
-        Method noArgs = CompA.class.getMethod("alpha");
-        // 0 params
-        Method twoArgs = CompA.class.getMethod("alpha", int.class, int.class);
-        // 2 params
+        Method noArgs = CompA.class.getMethod("alpha");  // 0 params
+        Method twoArgs = CompA.class.getMethod("alpha", int.class, int.class);  // 2 params
         int actual = methodComparator().compare(noArgs, twoArgs);
         assertTrue(
             actual < 0,
@@ -624,10 +620,8 @@ public class ReflectionUtilitiesTest
     public void methodComparatorOrdersByParamTypeWhenAllElseEqual()
         throws Exception
     {
-        Method intArg = CompA.class.getMethod("alpha", int.class);
-        // void alpha(int)
-        Method strArg = CompA.class.getMethod("alpha", String.class);
-        // void alpha(String)
+        Method intArg = CompA.class.getMethod("alpha", int.class);  // void alpha(int)
+        Method strArg = CompA.class.getMethod("alpha", String.class);  // void alpha(String)
         int expected = int.class.getName().compareTo(String.class.getName());
         int actual = methodComparator().compare(intArg, strArg);
         assertEquals(Integer.signum(expected), Integer.signum(actual));

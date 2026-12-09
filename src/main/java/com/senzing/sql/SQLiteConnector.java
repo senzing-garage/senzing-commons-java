@@ -58,15 +58,12 @@ public class SQLiteConnector implements Connector
      * <li><code>PRAGMA automatic_index = 0;</code></li>
      * </ol>
      */
-    // CSOFF
     public static final List<String> DEFAULT_PRAGMA_FEATURES_LIST = List.of(
             "PRAGMA foreign_keys = ON;",    // enable foreign keys
             "PRAGMA journal_mode = WAL;",   // use journal to recover in case of failure
             "PRAGMA synchronous = 1;",      // normal data durability since we use journal
             "PRAGMA secure_delete = 0;",    // we don't need secure deletion
-            "PRAGMA automatic_index = 0;");
-    // don't create temporary indexes
-    // CSON
+            "PRAGMA automatic_index = 0;");  // don't create temporary indexes
 
     /**
      * Creates a temporary file and traps any {@link IOException}, rethrowing it

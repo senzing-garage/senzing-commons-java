@@ -622,8 +622,7 @@ public class IOUtilitiesTest
             fw1.flush();
             fw1.close();
 
-            Thread.sleep(10);
-            // force different timestamps
+            Thread.sleep(10);  // force different timestamps
             fw2.write("This is a test");
             fw2.flush();
             fw2.close();
