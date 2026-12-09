@@ -1,0 +1,65 @@
+name: maven darwin
+
+on:
+  pull_request:
+    branches: [main]
+  # Deliberately NOT the 07:15 the rest of the fleet uses. GitHub allows 5
+  # concurrent macOS jobs org-wide, and the shared nightly already queues
+  # darwin jobs ~16 minutes behind while linux and windows wait under a
+  # minute. Staggering costs nothing and keeps this repo out of that pile.
+  schedule:
+    - cron: "45 8 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  # No Senzing installed, for the same reason as the linux job: an install
+  # puts the real config directory where SzInstallLocations prefers it, and
+  # the fixture tests then discover it instead of their own.
+  #
+  # This leg exists because SzInstallLocations switches on the OS family and
+  # resolves different default paths per branch. Linux-only CI never executes
+  # the MAC_OS branch at all.
+  maven-darwin:
+    permissions:
+      contents: read
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        java-distribution: ["temurin"]
+        java-version: ["17", "21"]
+
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          # -Pcheckstyle reads its config from the .java-coding-standards
+          # submodule, so the checkout has to fetch submodules.
+          submodules: recursive
+
+      - uses: actions/setup-java@v6.2.0
+        with:
+          java-version: ${{ matrix.java-version }}
+          distribution: ${{ matrix.java-distribution }}
+          cache: maven
+
+      - name: Build with Maven
+        run: |
+          mvn clean install -Pcheckstyle,jacoco,spotbugs -B -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+
+      - name: Notify Slack on failure
+        if: (failure() || cancelled()) && (github.ref_name == github.event.repository.default_branch || github.event_name == 'schedule')
+        uses: senzing-factory/build-resources/slack-failure-notification@v4
+        with:
+          job-status: ${{ job.status }}
+          slack-channel: ${{ secrets.SLACK_CHANNEL }}
+          slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          additional-info: "Java: ${{ matrix.java-version }}"
