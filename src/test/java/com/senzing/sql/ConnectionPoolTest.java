@@ -779,8 +779,21 @@ public class ConnectionPoolTest
             assertEquals(maxPoolSize, pool.getAvailableConnectionCount(),
                          "Available connection count not as expected");
 
-            // now sleep for 3 seconds
-            Thread.sleep(3000L);
+            // Wait for the background thread to expire the idle connections.
+            // ConnectionExpireThread wakes every getExpireTime() / 2 and only
+            // acts once the pool has been idle at least that long, so the
+            // expiry delay is a LOWER BOUND, not a deadline. A fixed sleep
+            // assumes the thread is scheduled promptly, which is false on a
+            // loaded CI runner: a 3-second sleep against a 2-second expiry
+            // left a 1-second margin and reported 0 of 5 expired on all four
+            // matrix legs. Poll to a generous deadline instead -- this still
+            // fails if expiry never happens, which is what the test is for.
+            long expireDeadline = System.currentTimeMillis() + 60000L;
+            while (pool.getExpiredConnectionCount() < maxPoolSize
+                   && System.currentTimeMillis() < expireDeadline)
+            {
+                Thread.sleep(50L);
+            }
 
             // check the expired count
             assertEquals(maxPoolSize, pool.getExpiredConnectionCount(),

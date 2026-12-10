@@ -1,0 +1,92 @@
+name: maven linux
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "30 7 * * *"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  maven-linux:
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    # AsyncWorkerPool.retire() has been observed to hang indefinitely (#264).
+    # Without a bound a single hung leg burns the 6-hour job limit and reports
+    # nothing useful. The suite takes well under a minute when healthy.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        java-distribution: ["temurin"]
+        java-version: ["17", "21"]
+
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          # Required: -Pcheckstyle reads its configuration from the
+          # .java-coding-standards submodule.
+          submodules: recursive
+
+      - uses: actions/setup-java@v6.2.0
+        with:
+          java-version: ${{ matrix.java-version }}
+          distribution: ${{ matrix.java-distribution }}
+
+      - name: Build with Maven
+        run: |
+          mvn clean install -Pcheckstyle,jacoco -Djacoco.haltOnFailure=false -Djacoco.ignoreFailure=true -B -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+
+      # Reported against 80%, matching sz-sdk-java-auto, but NOT gated: there
+      # is no hard-fail step. Measured locally at 91.4% line / 91.6%
+      # instruction, so there is real headroom. A blocking step can follow
+      # once the check has a track record.
+      - name: Jacoco Report to PR
+        if: github.event_name == 'pull_request'
+        uses: madrapps/jacoco-report@v1.8.0
+        with:
+          paths: ${{ github.workspace }}/target/site/**/*.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          min-coverage-overall: 80
+          min-coverage-changed-files: 80
+          title: Code Coverage
+          update-comment: true
+          skip-if-no-changes: true
+          pass-emoji: ":green_circle:"
+          fail-emoji: ":red_circle:"
+
+      - name: Notify Slack on failure
+        if: (failure() || cancelled()) && (github.ref_name == github.event.repository.default_branch || github.event_name == 'schedule')
+        uses: senzing-factory/build-resources/slack-failure-notification@v4
+        with:
+          job-status: ${{ job.status }}
+          slack-channel: ${{ secrets.SLACK_CHANNEL }}
+          slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          additional-info: "Java: ${{ matrix.java-version }}"
+
+  # One stable check name for branch protection. The matrix legs are named
+  # "maven-linux (temurin, 17)" and so on, so requiring those would pin the
+  # matrix shape into a repository setting -- adding Java 25 later would
+  # silently not be required.
+  maven-linux-gate:
+    needs: maven-linux
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: require every matrix leg to have passed
+        env:
+          RESULT: ${{ needs.maven-linux.result }}
+        run: |
+          echo "maven-linux result: ${RESULT}"
+          [ "${RESULT}" = "success" ] || exit 1
