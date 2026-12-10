@@ -676,9 +676,20 @@ public class ConnectionPoolTest
             for (Thread thread : threads) {
                 thread.start();
             }
+            // Join against a deadline shared by the whole set rather than
+            // giving each worker a fixed budget. A per-thread join(2000L)
+            // encodes an assumption about how fast the runner is: on macOS CI
+            // this class takes 331 s against 32 s locally, roughly 10x, and
+            // workers that finish comfortably on a developer machine were
+            // still alive when their 2-second budget expired. The assertion
+            // below is unchanged, so a worker that genuinely hangs still
+            // fails the test -- it is only the waiting that is now generous.
+            long joinDeadline = System.currentTimeMillis() + 60000L;
             for (Thread thread : threads) {
+                long remaining = joinDeadline - System.currentTimeMillis();
+                if (remaining <= 0L) break;
                 try {
-                    thread.join(2000L);
+                    thread.join(remaining);
                 } catch (InterruptedException ignore) {
                     // do nothing
                 }
