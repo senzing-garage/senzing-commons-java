@@ -1,0 +1,14 @@
+{
+  "927b7874affb96b5eb508fc01fc8a4f3_0": {
+    "comment": "False positive. TemporaryDataCache.CIPHER_ALGORITHM is a JCE transformation string (\"AES/CBC/PKCS5PADDING\") passed to Cipher.getInstance, not a credential. Ignored per finding rather than by skip-rule so java_lang_hardcoded_secret stays active for the rest of the tree.",
+    "created_at": "2026-12-10T00:00:00Z"
+  },
+  "0eb53024e496773eb309b863ccc41784_0": {
+    "comment": "False positive. SemanticVersion compares a pre-release token (\"alpha\"/\"beta\") to pick a sort value. CWE-208 concerns timing attacks on secret comparison; no secret is involved.",
+    "created_at": "2026-12-10T00:00:00Z"
+  },
+  "0eb53024e496773eb309b863ccc41784_1": {
+    "comment": "False positive. Same SemanticVersion pre-release token comparison as above.",
+    "created_at": "2026-12-10T00:00:00Z"
+  }
+}
