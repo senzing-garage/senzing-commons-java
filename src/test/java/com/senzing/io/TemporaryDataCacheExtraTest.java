@@ -437,10 +437,11 @@ public class TemporaryDataCacheExtraTest
     }
 
     /**
-     * The GCM nonce must be unique per part file. Reusing one nonce across
-     * parts under the same key repeats the keystream and exposes the
-     * authentication subkey, which is what makes GCM nonce reuse fatal where
-     * the previous CBC code merely leaked prefix equality.
+     * The GCM nonce must be unique per part file. Reusing one
+     * nonce across parts under the same key masks different data
+     * with the same cipher output and exposes the key behind the
+     * authentication tag, which is what makes GCM nonce reuse fatal
+     * where the previous CBC code merely leaked prefix equality.
      *
      * <p>Each part file carries its nonce as a 12-byte prefix, so this reads
      * those prefixes straight off disk and requires them all to differ.

@@ -20,7 +20,7 @@ lifetime and never shared between versions.
 - `TemporaryDataCache` reused a single initialization vector for every
   temporary file part. The key and IV were generated once per instance and
   passed to every `Cipher.init` call, so parts sharing a plaintext prefix
-  produced an identical ciphertext prefix, leaking equality between them.
+  produced an identical encrypted prefix, leaking equality between them.
 
   Each part now gets a fresh 12-byte nonce, stored as a prefix on the part
   file and read back at decryption time. A new test asserts that every part

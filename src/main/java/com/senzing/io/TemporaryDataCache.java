@@ -582,8 +582,9 @@ public class TemporaryDataCache
                     // A GCM nonce must never repeat for a given key. The
                     // previous code reused one instance-wide IV for every
                     // part, which merely leaked prefix equality under CBC but
-                    // would be fatal under GCM: it would repeat the keystream
-                    // and expose the authentication subkey. Each part gets its
+                    // would be fatal under GCM: it would mask different
+                    // data with the same cipher output and expose the key
+                    // behind the authentication tag. Each part gets its
                     // own nonce, stored as a prefix on the part file.
                     byte[] nonce = new byte[NONCE_LENGTH];
                     PRNG.nextBytes(nonce);
