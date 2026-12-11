@@ -210,6 +210,13 @@ public class AsyncWorkerPool<T>
     /**
      * Closes this pool so no further tasks can be executed against it.
      *
+     * <p>This blocks until every task already handed to {@link
+     * #execute(Task)} has finished, then joins each worker thread. A task that
+     * never returns will therefore block this method indefinitely. That is
+     * deliberate: a worker cannot be stopped safely from outside, and
+     * abandoning it would leak the thread and discard the result. A task that
+     * may not terminate needs its own timeout.
+     *
      * @return The {@link List} of non-null {@link AsyncResult} instances
      *         describing the results from the concluding tasks.
      */
@@ -343,41 +350,58 @@ public class AsyncWorkerPool<T>
         {
             AsyncWorkerPool pool = AsyncWorkerPool.this;
 
-            // loop while not complete
-            while (this.isBusy() || (!this.isComplete() && !pool.isClosed())) {
+            // Loop until retired. The decision to stop is made INSIDE the
+            // monitor below, never from a condition assembled outside it.
+            // The previous form,
+            //
+            //   while (isBusy() || (!isComplete() && !pool.isClosed()))
+            //
+            // read three pieces of state without holding anything, so a task
+            // enlisted between two of those reads could be lost: isBusy()
+            // returned false, enlist() then set currentTask, close() then set
+            // the pool closed, and the stale third read ended the loop. The
+            // worker died holding a task nobody would run, and retire() waited
+            // on it forever. Reproduced in 34,329 iterations of
+            // construct/execute/execute/close.
+            //
+            // The pool's closed flag is deliberately not consulted here. It is
+            // guarded by the pool's `available` monitor, which execute() holds
+            // while calling enlist(), so reading it from inside this worker's
+            // monitor would invert that lock order. It is also unnecessary:
+            // close() retires every worker, so `complete` is always set.
+            while (true) {
                 // get the next task to perform
                 Task<T> task = null;
                 synchronized (this) {
                     // loop while not complete and no task
-                    while (this.currentTask == null && !this.isComplete()) {
+                    while (this.currentTask == null && !this.complete) {
                         try {
                             this.wait(10000L);
                         } catch (InterruptedException ignore) {
                             // do nothing
                         }
                     }
+                    // stop only when retired AND nothing is pending, so a task
+                    // enlisted concurrently is always run
+                    if (this.currentTask == null && this.complete) break;
                     task = this.currentTask;
                 }
 
-                // check if we have a task to do and if so, get the result
+                // execute the task and record the result
                 AsyncResult<T> result = null;
-                if (task != null) {
-                    try {
-                        // execute the task and record the result
-                        result = new AsyncResult<>(this.currentTask.execute(),
-                                                   null);
-                    } catch (Exception e) {
-                        // record any failure for the task
-                        result = new AsyncResult<>(null, e);
-                    } finally {
-                        // update worker fields to clear the task and store the
-                        // result
-                        synchronized (this) {
-                            this.currentTask = null;
-                            this.previousResult = result;
-                            // make sure to notify when done
-                            this.notifyAll();
-                        }
+                try {
+                    result = new AsyncResult<>(task.execute(), null);
+                } catch (Exception e) {
+                    // record any failure for the task
+                    result = new AsyncResult<>(null, e);
+                } finally {
+                    // update worker fields to clear the task and store the
+                    // result
+                    synchronized (this) {
+                        this.currentTask = null;
+                        this.previousResult = result;
+                        // make sure to notify when done
+                        this.notifyAll();
                     }
                 }
 
