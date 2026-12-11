@@ -458,7 +458,7 @@ public class TemporaryDataCache
         /**
          * The offset relative to the whole for the current file part.
          */
-        private int currentOffset = 0;
+        private long currentOffset = 0L;
 
         /**
          * The number of bytes written to the current file part.
@@ -468,7 +468,7 @@ public class TemporaryDataCache
         /**
          * The total number of bytes written.
          */
-        private int totalWriteCount = 0;
+        private long totalWriteCount = 0L;
 
         /**
          * The timestamp of the last write operation.
@@ -532,7 +532,7 @@ public class TemporaryDataCache
                 try {
                     File completedFile = null;
                     int completedLength = 0;
-                    int completedOffset = 0;
+                    long completedOffset = 0L;
 
                     // check if we do not have a current file
                     if ((this.currentFOS == null)
@@ -571,7 +571,7 @@ public class TemporaryDataCache
                     this.currentCOS = null;
                     this.currentFOS = null;
                     this.currentFile = null;
-                    this.currentOffset = 0;
+                    this.currentOffset = 0L;
                     this.currentWriteCount = 0;
                     this.lastWriteTime = -1L;
 
