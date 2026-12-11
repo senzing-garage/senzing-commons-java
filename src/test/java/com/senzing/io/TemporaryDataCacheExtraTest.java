@@ -10,10 +10,16 @@ import org.junit.jupiter.api.parallel.Resources;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
 import uk.org.webcompere.systemstubs.stream.SystemOut;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -427,6 +433,61 @@ public class TemporaryDataCacheExtraTest
             });
         } finally {
             is.close();
+        }
+    }
+
+    /**
+     * The GCM nonce must be unique per part file. Reusing one nonce across
+     * parts under the same key repeats the keystream and exposes the
+     * authentication subkey, which is what makes GCM nonce reuse fatal where
+     * the previous CBC code merely leaked prefix equality.
+     *
+     * <p>Each part file carries its nonce as a 12-byte prefix, so this reads
+     * those prefixes straight off disk and requires them all to differ.
+     */
+    @Test
+    public void partFileNoncesAreUnique()
+        throws Exception
+    {
+        byte[] data = new byte[256 * 1024];
+        for (int index = 0; index < data.length; index++) {
+            data[index] = (byte) (index % 251);
+        }
+
+        File directory = Files.createTempDirectory("tdc-nonce-").toFile();
+        directory.deleteOnExit();
+
+        TemporaryDataCache cache = new TemporaryDataCache(
+            new ByteArrayInputStream(data), directory, "NonceTest-");
+        try {
+            try (InputStream is = cache.getInputStream()) {
+                is.readAllBytes();
+            }
+
+            File[] parts = directory.listFiles(
+                f -> f.getName().startsWith("NonceTest-"));
+            assertNotNull(parts, "No part files were created in " + directory);
+            assertTrue(
+                parts.length > 1,
+                "Expected more than one part file so that nonce reuse "
+                + "could be detected, but found " + parts.length);
+
+            Set<String> nonces = new HashSet<>();
+            for (File part : parts) {
+                byte[] bytes = Files.readAllBytes(part.toPath());
+                assertTrue(bytes.length >= 12,
+                           "Part file is too short to hold a nonce: " + part);
+                nonces.add(Arrays.toString(Arrays.copyOf(bytes, 12)));
+            }
+
+            assertEquals(
+                parts.length,
+                nonces.size(),
+                "Every part file must carry a distinct nonce, but "
+                + parts.length + " parts produced only " + nonces.size()
+                + " distinct values");
+        } finally {
+            cache.delete();
         }
     }
 }

@@ -8,6 +8,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.6] - 2026-12-11
+
+Security hardening in `TemporaryDataCache`. SemVer PATCH: no public API
+change. The on-disk layout of the temporary part files changes, which is
+invisible to callers — the files are written and read within a single process
+lifetime and never shared between versions.
+
+### Fixed
+
+- `TemporaryDataCache` reused a single initialization vector for every
+  temporary file part. The key and IV were generated once per instance and
+  passed to every `Cipher.init` call, so parts sharing a plaintext prefix
+  produced an identical ciphertext prefix, leaking equality between them.
+
+  Each part now gets a fresh 12-byte nonce, stored as a prefix on the part
+  file and read back at decryption time. A new test asserts that every part
+  file in a multi-part cache carries a distinct nonce.
+
+  This defect also made the obvious response to the CodeQL alerts below
+  dangerous. Switching the transformation to GCM while keeping one shared IV
+  would have closed the alerts and made the cryptography far worse: GCM nonce
+  reuse under a fixed key masks different data with the same cipher output
+  and exposes the key used to compute the authentication tag. The IV had to
+  be fixed first.
+
+- The AES key was derived from `randomPrintableText(16)`, 16 characters of
+  printable ASCII used directly as a 128-bit key. At roughly 6.5 bits per
+  character that is about 105 bits of entropy rather than 128 — not a
+  practical break, but a needless reduction. The key is now 16 raw bytes from
+  `SecureRandom`.
+
+### Changed
+
+- `TemporaryDataCache` now encrypts with `AES/GCM/NoPadding` instead of
+  `AES/CBC/PKCS5PADDING`, resolving three HIGH CodeQL alerts
+  ([#6](https://github.com/senzing-garage/senzing-commons-java/security/code-scanning/6),
+  [#8](https://github.com/senzing-garage/senzing-commons-java/security/code-scanning/8),
+  [#9](https://github.com/senzing-garage/senzing-commons-java/security/code-scanning/9))
+  for CBC's padding oracle exposure.
+
+  To be precise about what this does and does not buy: GCM is used here for
+  confidentiality, **not** integrity. Readers stop at the recorded length of
+  each part rather than consuming to end of stream, so the authentication tag
+  is not necessarily reached and tampering is not reliably detected. Claiming
+  otherwise would overstate it. Obtaining authenticity would require changing
+  how parts are read, which is tracked separately.
+
+  Practical exposure from the original CBC usage was low in any case: the key
+  and IV live in memory for one object's lifetime, the part files are local
+  and transient, and decryption happens in the process that wrote them, so
+  there is no padding oracle for an attacker to query.
+
+  [#274](https://github.com/senzing-garage/senzing-commons-java/issues/274).
+
 ## [4.0.5] - 2026-12-10
 
 Bug-fix release. One defect, a race in `AsyncWorkerPool` that could hang

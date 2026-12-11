@@ -4,7 +4,7 @@ import com.senzing.util.LoggingUtilities;
 import javax.crypto.Cipher;
 import javax.crypto.CipherInputStream;
 import javax.crypto.CipherOutputStream;
-import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.*;
 import java.security.*;
@@ -35,14 +35,36 @@ public class TemporaryDataCache
     private static final SecureRandom PRNG = new SecureRandom();
 
     /**
-     * The algorithm to use for the cipher when encrypting.
+     * The transformation to use for the cipher when encrypting.
+     *
+     * <p>GCM replaces CBC with PKCS#5 padding, which is vulnerable to padding
+     * oracle attacks. Note that GCM's authentication tag is NOT relied upon
+     * here: readers stop at the recorded part length rather than consuming to
+     * end of stream, so the tag is not necessarily verified. This mode is used
+     * for confidentiality, not integrity.
      */
-    private static final String CIPHER_ALGORITHM = "AES/CBC/PKCS5PADDING";
+    private static final String CIPHER_ALGORITHM = "AES/GCM/NoPadding";
 
     /**
      * The algorithm to use for key generation.
      */
     private static final String KEY_ALGORITHM = "AES";
+
+    /**
+     * The length in bytes of the AES key.
+     */
+    private static final int KEY_LENGTH = 16;
+
+    /**
+     * The length in bytes of the GCM nonce. Twelve is the length GCM is defined
+     * for and the only one that avoids an extra derivation step.
+     */
+    private static final int NONCE_LENGTH = 12;
+
+    /**
+     * The GCM authentication tag length in bits.
+     */
+    private static final int TAG_LENGTH_BITS = 128;
 
     /**
      * The sync flush flag for the GZIP stream when compressing.
@@ -97,17 +119,11 @@ public class TemporaryDataCache
     /**
      * The generated initialization vector for this instance.
      */
-    private byte[] initVector;
 
     /**
      * The generated AES key for this instance.
      */
     private byte[] aesKey;
-
-    /**
-     * The {@link IvParameterSpec} for the initialization vector.
-     */
-    private IvParameterSpec ivSpec;
 
     /**
      * The key to use for encrypting and decrypting.
@@ -182,12 +198,13 @@ public class TemporaryDataCache
             fileNamePrefix = fileNamePrefix + "-";
         }
 
-        // check if encrypted
-        this.aesKey = randomPrintableText(16).getBytes(UTF_8);
-        this.initVector = randomPrintableText(16).getBytes(UTF_8);
+        // Generate the key as raw random bytes. Deriving it from
+        // randomPrintableText() spent a 128-bit key on roughly 105 bits of
+        // entropy, since each printable character carries about 6.5 bits.
+        this.aesKey = new byte[KEY_LENGTH];
+        PRNG.nextBytes(this.aesKey);
 
         this.keySpec = new SecretKeySpec(this.aesKey, KEY_ALGORITHM);
-        this.ivSpec = new IvParameterSpec(this.initVector);
 
         this.baseFileName = fileNamePrefix;
         this.directory = directory;
@@ -550,15 +567,26 @@ public class TemporaryDataCache
                     String fileName
                         = baseFileName + "-" + this.partIndex + ".dat";
 
+                    // A GCM nonce must never repeat for a given key. The
+                    // previous code reused one instance-wide IV for every
+                    // part, which merely leaked prefix equality under CBC but
+                    // would be fatal under GCM: it would repeat the keystream
+                    // and expose the authentication subkey. Each part gets its
+                    // own nonce, stored as a prefix on the part file.
+                    byte[] nonce = new byte[NONCE_LENGTH];
+                    PRNG.nextBytes(nonce);
+
                     Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
-                    cipher.init(Cipher.ENCRYPT_MODE,
-                                owner.keySpec, owner.ivSpec);
+                    cipher.init(Cipher.ENCRYPT_MODE, owner.keySpec,
+                                new GCMParameterSpec(TAG_LENGTH_BITS, nonce));
 
                     this.currentOffset = this.totalWriteCount;
                     this.currentWriteCount = 0;
                     this.lastWriteTime = System.nanoTime();
                     this.currentFile = new File(directory, fileName);
                     this.currentFOS = new FileOutputStream(this.currentFile);
+                    // the nonce goes to the raw stream, ahead of the cipher
+                    this.currentFOS.write(nonce);
                     this.currentCOS
                         = new CipherOutputStream(this.currentFOS, cipher);
                     this.currentGOS = new GZIPOutputStream(this.currentCOS,
@@ -918,13 +946,41 @@ public class TemporaryDataCache
             this.currentOffset = 0L;
         }
 
+        /**
+         * Reads the nonce prefix from the head of a part file and returns a
+         * {@link Cipher} initialized to decrypt the remainder of that stream.
+         * The nonce is per-part, so it must come from
+         * the file rather than from any shared field.
+         *
+         * @param owner The owning {@link TemporaryDataCache}.
+         * @param stream The part-file stream, positioned at its start.
+         *
+         * @return The initialized {@link Cipher}.
+         *
+         * @throws IOException If the part file is too short to hold a nonce.
+         */
+        private Cipher decryptCipher(TemporaryDataCache owner,
+                                     InputStream       stream)
+            throws IOException, GeneralSecurityException
+        {
+            byte[] nonce = stream.readNBytes(NONCE_LENGTH);
+            if (nonce.length < NONCE_LENGTH) {
+                throw new IOException(
+                    "Temporary file part is truncated: expected a "
+                    + NONCE_LENGTH + "-byte nonce prefix, but found only "
+                    + nonce.length + " byte(s).");
+            }
+            Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
+            cipher.init(Cipher.DECRYPT_MODE, owner.keySpec,
+                        new GCMParameterSpec(TAG_LENGTH_BITS, nonce));
+            return cipher;
+        }
+
         private void attachStream()
             throws IOException
         {
             try {
                 TemporaryDataCache owner = TemporaryDataCache.this;
-                Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
-                cipher.init(Cipher.DECRYPT_MODE, owner.keySpec, owner.ivSpec);
 
                 synchronized (owner.fileParts) {
                     this.currentFilePart
@@ -933,13 +989,10 @@ public class TemporaryDataCache
                     // dump the contents of the file part
                     if (isDebugLogging()) {
                         File filePart = this.currentFilePart.file;
-                        Cipher tmpCipher = Cipher.getInstance(CIPHER_ALGORITHM);
-                        tmpCipher.init(Cipher.DECRYPT_MODE,
-                                       owner.keySpec, owner.ivSpec);
                         try (FileInputStream fis
                                  = new FileInputStream(filePart);
-                             CipherInputStream cis
-                                 = new CipherInputStream(fis, tmpCipher);
+                             CipherInputStream cis = new CipherInputStream(
+                                 fis, decryptCipher(owner, fis));
                              GZIPInputStream gis = new GZIPInputStream(cis);
                              InputStreamReader isr
                                  = new InputStreamReader(gis, UTF_8))
@@ -969,6 +1022,7 @@ public class TemporaryDataCache
                         new FileInputStream(this.currentFilePart.file), 8192);
 
                     try {
+                        Cipher cipher = decryptCipher(owner, this.currentIS);
                         this.currentIS
                             = new CipherInputStream(this.currentIS, cipher);
                         this.currentIS = new GZIPInputStream(this.currentIS);
