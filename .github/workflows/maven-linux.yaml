@@ -1,0 +1,146 @@
+name: maven linux
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  # No Senzing installed here, deliberately. SzInstallLocations prefers
+  # /etc/opt/senzing over an install's own etc directory, and the runtime
+  # package ships all three REQUIRED_CONFIG_FILES there -- so an installed
+  # SDK makes the fixture tests discover the real config directory instead
+  # of their fake one. The real-install check runs in its own job below.
+  maven-linux:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        java-distribution: ["temurin"]
+        java-version: ["17", "21"]
+
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          # -Pcheckstyle reads its config from the .java-coding-standards
+          # submodule, so the checkout has to fetch submodules.
+          submodules: recursive
+
+      - uses: actions/setup-java@v6.2.0
+        with:
+          java-version: ${{ matrix.java-version }}
+          distribution: ${{ matrix.java-distribution }}
+          cache: maven
+
+      - name: Build with Maven
+        run: |
+          mvn clean install -Pcheckstyle,jacoco,spotbugs -B -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+
+      - name: Notify Slack on failure
+        if: (failure() || cancelled()) && (github.ref_name == github.event.repository.default_branch || github.event_name == 'schedule')
+        uses: senzing-factory/build-resources/slack-failure-notification@v4
+        with:
+          job-status: ${{ job.status }}
+          slack-channel: ${{ secrets.SLACK_CHANNEL }}
+          slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          additional-info: "Java: ${{ matrix.java-version }}"
+
+  sdk-versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      senzingsdk-versions: ${{ steps.cfg.outputs.senzingsdk-versions }}
+    steps:
+      - id: cfg
+        uses: senzing-factory/build-resources/sdk-versions@v4
+
+  # Runs ONLY findLocationsAcceptsRealSenzingInstalls, against a real
+  # installation. Isolated from the job above so the installed
+  # /etc/opt/senzing cannot reach the fixture tests. One Java version is
+  # enough: this validates file discovery, which does not vary by JDK.
+  senzing-install-check:
+    needs: sdk-versions
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        senzingsdk-version: ${{ fromJSON(needs.sdk-versions.outputs.senzingsdk-versions) }}
+
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6.2.0
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: maven
+
+      - name: install Senzing runtime
+        uses: senzing-factory/github-action-install-senzing-sdk@v5
+        with:
+          packages-to-install: "senzingsdk-runtime senzingsdk-setup"
+          senzingsdk-version: ${{ matrix.senzingsdk-version }}
+
+      - name: Validate discovery against the installed SDK
+        env:
+          # NOT SENZING_PATH: SzInstallLocations reads that itself, so it
+          # would change what discovery resolves rather than only telling
+          # the test where to look.
+          SENZING_TEST_INSTALL_ROOTS: /opt/senzing
+        run: |
+          mvn test -Dtest=SzInstallLocationsTest#findLocationsAcceptsRealSenzingInstalls -B -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+
+      # The test is an assumeTrue, so with no installation found it SKIPS and
+      # the build still passes -- which is how two releases shipped a stale
+      # required-file list. A skip has to fail this job.
+      - name: Fail if the real-install test did not run
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          import xml.etree.ElementTree as ET
+
+          name = "findLocationsAcceptsRealSenzingInstalls"
+          report = "target/surefire-reports/TEST-com.senzing.util.SzInstallLocationsTest.xml"
+          if not os.path.exists(report):
+              sys.exit(f"::error::no surefire report at {report}")
+
+          cases = [c for c in ET.parse(report).iter("testcase")
+                   if c.get("name", "").split("(")[0] == name]
+          if not cases:
+              sys.exit(f"::error::{name} did not run")
+
+          for case in cases:
+              skipped = case.find("skipped")
+              if skipped is not None:
+                  sys.exit(f"::error::{name} SKIPPED: {skipped.get('message', '')}")
+
+          print(f"{name} ran against a real installation ({len(cases)} case(s))")
+          PY
+
+      - name: Notify Slack on failure
+        if: (failure() || cancelled()) && (github.ref_name == github.event.repository.default_branch || github.event_name == 'schedule')
+        uses: senzing-factory/build-resources/slack-failure-notification@v4
+        with:
+          job-status: ${{ job.status }}
+          slack-channel: ${{ secrets.SLACK_CHANNEL }}
+          slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          additional-info: "SDK: ${{ matrix.senzingsdk-version }}"

@@ -1,0 +1,34 @@
+name: bearer
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  rule_check:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Bearer
+        uses: bearer/bearer-action@v2
+        with:
+          # 18 LOW findings, one per exception message that includes context
+          # (a path, a SQL string). The pattern is pervasive in this library
+          # and recurs with every new exception message, so it is skipped as
+          # a rule rather than ignored finding-by-finding. sz-sdk-java skips
+          # this same rule. The CRITICAL and MEDIUM false positives are
+          # ignored individually in bearer.ignore instead, so those rules
+          # stay active across the tree.
+          skip-rule: "java_lang_information_leakage"

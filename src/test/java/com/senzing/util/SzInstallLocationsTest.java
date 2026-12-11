@@ -596,10 +596,10 @@ public class SzInstallLocationsTest
      * several, which is the usual layout for a tree of SDK releases. If neither
      * is set, {@code SENZING_PATH} is used when present.
      *
-     * <p>The test SKIPS when no installation is found, which is the normal
-     * outcome in CI -- this project's workflows do not install Senzing. It is
-     * meant to run on a developer machine, or in a pipeline that does have one,
-     * before a release goes out.
+     * <p>The test SKIPS when no installation is found, which is still the
+     * normal outcome on a developer machine. In CI the {@code
+     * senzing-install-check} job installs the SDK and sets the variable, and
+     * fails the build if this test skipped rather than ran.
      */
     @Test
     public void findLocationsAcceptsRealSenzingInstalls()
