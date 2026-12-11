@@ -97,14 +97,15 @@ public class TemporaryDataCache
      * shorter than this cannot be a whole part.
      *
      * <p>This is checked explicitly so that a truncated part is reported
-     * as a truncated part. A ciphertext too short to hold a tag is not
-     * reported consistently by the providers: on Java 17 SunJCE raises an
-     * unchecked {@link java.security.ProviderException} wrapping a {@code
-     * ShortBufferException} rather than a {@link
-     * javax.crypto.AEADBadTagException}. The {@code ProviderException} is
-     * caught separately where the cipher runs, so either guard alone would
-     * keep an unchecked exception from escaping; this one exists for the
-     * diagnostic, and because the length is knowable without the cipher.
+     * as a truncated part. Encrypted content too short to hold a tag is
+     * not reported consistently by the providers: on Java 17 SunJCE
+     * raises an unchecked {@link java.security.ProviderException}
+     * wrapping a {@code ShortBufferException} rather than a
+     * {@link javax.crypto.AEADBadTagException}. That {@code
+     * ProviderException} is caught separately where the cipher runs, so
+     * either guard alone would keep an unchecked exception from escaping;
+     * this one exists for the diagnostic, and because the length is
+     * knowable without the cipher.
      */
     private static final int MIN_PART_LENGTH
         = NONCE_LENGTH + (TAG_LENGTH_BITS / 8);

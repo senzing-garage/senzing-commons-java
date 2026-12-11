@@ -875,11 +875,12 @@ public class TemporaryDataCacheExtraTest
      * {@link IOException}.
      *
      * <p>This window needs its own test because the JCE does not report it
-     * consistently. A ciphertext too short to contain a tag is reported by
-     * SunJCE on Java 21 as an {@code AEADBadTagException}, but on Java 17 --
-     * the version this project targets -- as an unchecked {@code
-     * ProviderException} wrapping a {@code ShortBufferException}, which
-     * would escape a caller correctly catching {@link IOException}.</p>
+     * consistently. Encrypted content too short to contain a tag is
+     * reported by SunJCE on Java 21 as an {@code AEADBadTagException},
+     * but on Java 17 -- the version this project targets -- as an
+     * unchecked {@code ProviderException} wrapping a {@code
+     * ShortBufferException}, which would escape a caller correctly
+     * catching {@link IOException}.</p>
      */
     @Test
     public void partTruncatedBelowTagLengthFailsCleanly()
