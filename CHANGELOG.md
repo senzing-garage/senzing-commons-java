@@ -10,10 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.0.6] - 2026-12-11
 
-Security hardening in `TemporaryDataCache`. SemVer PATCH: no public API
+Security hardening in `TemporaryDataCache`, plus two defects that spotbugs
+surfaced in `ZipUtilities` and `JsonUtilities`. SemVer PATCH: no public API
 change. The on-disk layout of the temporary part files changes, which is
-invisible to callers — the files are written and read within a single process
-lifetime and never shared between versions.
+invisible to callers — the files are written and read within a single
+process lifetime and never shared between versions.
 
 ### Fixed
 
@@ -39,6 +40,35 @@ lifetime and never shared between versions.
   practical break, but a needless reduction. The key is now 16 raw bytes from
   `SecureRandom`.
 
+- Nothing bound a part file to its position in the cached stream. Each part
+  was an independent authenticated message under one key, so two part files
+  could be exchanged on disk, or one copied over another, and both still
+  decrypted and verified cleanly — silently handing the caller reordered or
+  repeated data of the correct total length. The adversary able to do this is
+  the one the encryption exists to defend against: somebody with write access
+  to the spool directory.
+
+  Each part's offset within the stream is now mixed into its authentication
+  tag as additional authenticated data. The offset is not written to disk;
+  the reader supplies the offset it expects from its own in-memory record of
+  the parts, so a part file that has been moved, duplicated or replayed at a
+  different position fails verification rather than decrypting at the wrong
+  place.
+
+- `ZipUtilities.doZip` discarded the result of `String.replace` when
+  normalizing entry path separators — the returned value was never assigned.
+  On platforms whose separator is not `/`, entry names kept native separators
+  instead of the `/` the ZIP format requires. This affects archives written
+  on Windows only; `unzip` already assigned the result correctly.
+
+- `JsonUtilities.iniToJson` read INI files through `FileReader`, which uses
+  the JVM default charset, and now reads them as UTF-8 explicitly. **This
+  changes behavior** for callers on a JVM whose default charset is not UTF-8:
+  an INI file holding non-ASCII values in the platform encoding was
+  previously decoded with that encoding and is now decoded as UTF-8. Java 18
+  made UTF-8 the default charset, so this affects Java 17 deployments on
+  non-UTF-8 platforms.
+
 ### Changed
 
 - `TemporaryDataCache` now encrypts with `AES/GCM/NoPadding` instead of
@@ -48,29 +78,52 @@ lifetime and never shared between versions.
   [#9](https://github.com/senzing-garage/senzing-commons-java/security/code-scanning/9))
   for CBC's padding oracle exposure.
 
-  GCM also authenticates, so a part file that has been truncated, corrupted on
-  disk or altered now fails the read instead of yielding corrupted data. Under
-  the previous unauthenticated CBC mode neither the authentication tag nor the
-  GZIP CRC was ever checked, so damage to a spooled upload was returned to the
-  caller silently.
+  GCM also authenticates, so a part file that has been truncated, corrupted
+  on disk, altered or moved now fails the read instead of yielding corrupted
+  data. CBC offered no authentication at all, and the GZIP CRC that might
+  have caught accidental damage was never reached: the reader stops after a
+  part's recorded length, so the trailer holding the CRC was never read.
+  Damage to a spooled upload was returned to the caller silently.
 
-  The check is verify-before-release rather than detect-after: the JCE buffers
-  an entire AEAD message and emits plaintext only once the tag has verified,
-  so a consumer receives either a whole part or an exception, never a prefix
-  of corrupted data it has already acted upon and must roll back. This was
-  measured, not assumed — decrypting a tampered 4 MiB message through a
-  `CipherInputStream` releases zero bytes before throwing — and a new test
-  corrupts a part and requires the reader to stop at the end of the preceding
-  intact part.
+  The check is verify-before-release rather than detect-after: a consumer
+  receives either a whole part or an exception, never a prefix of corrupted
+  data it has already acted upon and must roll back. Each part is decrypted
+  in a single `doFinal` call to make that a property of this class rather
+  than of the installed security provider. Streaming the part through a
+  `CipherInputStream` would not be sufficient: a streaming decrypt checks the
+  tag only at the end of a message, this reader stops after the part's
+  recorded length and never reaches it, and a provider that releases
+  plaintext from `update` — which the JCE permits, and which BouncyCastle
+  does — would hand over unverified data. That was measured, not assumed:
+  with BouncyCastle registered ahead of SunJCE, a streaming implementation
+  returned a tampered part in full with no exception raised.
 
-  The trade is memory: the cipher holds one part while decoding it, bounded by
-  `MAX_CACHE_FILE_SIZE` (4 MiB). That bound is per reader and does not grow
-  with the size of the cached stream, so the class still does what it exists
-  to do — spool large uploads to disk rather than into the heap.
+  Because a part must be held in memory to authenticate it, its size is
+  bounded before it is read: a part file larger than this class could have
+  written is rejected on its size rather than loaded. Without that bound a
+  spool directory an attacker can write to could induce an
+  `OutOfMemoryError`, which is an `Error` rather than an `IOException` and
+  would escape the caller — and a file over 2 GiB would do so regardless of
+  the heap available.
 
-  Streaming behavior is unchanged. Parts are published to readers only once
-  complete, so a consumer already lagged the producer by one part and
-  continues to process part N while part N+1 is being written.
+  The trade is memory, and it is a real increase rather than a rounding
+  error. A part is now held in memory while it is decoded — the encrypted
+  bytes and the decrypted result both, plus the GZIP buffers above them —
+  where the previous streaming decrypt needed only a small fixed buffer.
+  Size the heap from the part size on disk, which approaches
+  `MAX_CACHE_FILE_SIZE`, and allow a few times that per concurrent reader.
+
+  What has not changed is the property the class exists to provide: that
+  cost is bounded per reader and does not grow with the size of the cached
+  stream, so arbitrarily large uploads still spool to disk rather than into
+  the heap.
+
+  Consumers are still overlapped with producers. Parts are published to
+  readers only once complete, so a consumer already lagged the producer by
+  one part and continues to process part N while part N+1 is written.
+  Decryption of a part is no longer performed while holding the lock the
+  producer takes for every byte it writes, so attaching a part does not stall
+  the producer.
 
   [#274](https://github.com/senzing-garage/senzing-commons-java/issues/274).
 

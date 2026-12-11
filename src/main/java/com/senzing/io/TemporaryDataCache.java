@@ -2,12 +2,14 @@ package com.senzing.io;
 
 import com.senzing.util.LoggingUtilities;
 import javax.crypto.Cipher;
-import javax.crypto.CipherInputStream;
 import javax.crypto.CipherOutputStream;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.file.Files;
 import java.security.*;
+import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.zip.GZIPInputStream;
@@ -39,21 +41,32 @@ public class TemporaryDataCache
      *
      * <p>GCM replaces CBC with PKCS#5 padding, which is vulnerable to padding
      * oracle attacks, and it authenticates: a part file that has been
-     * truncated, corrupted on disk or altered fails to decrypt.
+     * truncated, corrupted on disk, altered, or moved to a different
+     * position in the stream fails to decrypt.
      *
-     * <p>That authentication is verify-before-release, not detect-after. The
-     * JCE buffers an entire AEAD message and emits plaintext only once
-     * {@code doFinal} has checked the tag, so a reader receives either the
-     * whole part or an {@link java.io.IOException} -- never a prefix of
-     * corrupted data it has already acted upon. This was measured rather than
-     * assumed: decrypting a tampered 4 MiB message through a
-     * {@link javax.crypto.CipherInputStream} releases zero bytes before
-     * throwing.
+     * <p>That authentication is verify-before-release, not detect-after: a
+     * reader receives either a whole part or an {@link java.io.IOException},
+     * never a prefix of corrupted data it has already acted upon and must
+     * roll back. That property comes from decrypting each part in a single
+     * {@code doFinal} call rather than streaming it through a
+     * {@link javax.crypto.CipherInputStream}. Streaming would make the
+     * guarantee depend on the registered provider: the tag is checked only
+     * at the end of a message, this reader stops after {@link
+     * CacheFilePart#length} bytes and never reaches it, and a provider that
+     * releases plaintext from {@code update} -- which the JCE permits, and
+     * which BouncyCastle does -- would hand over unverified data.
      *
-     * <p>The cost is that the cipher holds one part in memory while decoding
-     * it, bounded by {@link #MAX_CACHE_FILE_SIZE}. That is the trade for
-     * integrity here, and it is bounded per reader rather than growing with the
-     * size of the cached stream -- which is what this class exists to avoid.
+     * <p>This costs memory, and materially more than the streaming decrypt
+     * it replaces. A part is held in memory while it is decoded -- the
+     * encrypted bytes and the decrypted result both, plus the GZIP buffers
+     * above them -- where a streaming decrypt needed only a small fixed
+     * buffer. Size the heap from the part size on disk, which approaches
+     * {@link #MAX_CACHE_FILE_SIZE}, and allow a few times that per
+     * concurrent reader.
+     *
+     * <p>What has not changed is the property this class exists to
+     * provide: the cost is bounded per reader and does not grow with the
+     * size of the cached stream, however large the spooled upload gets.
      */
     private static final String CIPHER_ALGORITHM = "AES/GCM/NoPadding";
 
@@ -79,6 +92,24 @@ public class TemporaryDataCache
     private static final int TAG_LENGTH_BITS = 128;
 
     /**
+     * The smallest possible length of a part file: a nonce prefix followed
+     * by an authentication tag, with no content between them. A file
+     * shorter than this cannot be a whole part.
+     *
+     * <p>This is checked explicitly so that a truncated part is reported
+     * as a truncated part. A ciphertext too short to hold a tag is not
+     * reported consistently by the providers: on Java 17 SunJCE raises an
+     * unchecked {@link java.security.ProviderException} wrapping a {@code
+     * ShortBufferException} rather than a {@link
+     * javax.crypto.AEADBadTagException}. The {@code ProviderException} is
+     * caught separately where the cipher runs, so either guard alone would
+     * keep an unchecked exception from escaping; this one exists for the
+     * diagnostic, and because the length is knowable without the cipher.
+     */
+    private static final int MIN_PART_LENGTH
+        = NONCE_LENGTH + (TAG_LENGTH_BITS / 8);
+
+    /**
      * The sync flush flag for the GZIP stream when compressing.
      */
     private static final boolean SYNC_FLUSH = true;
@@ -97,6 +128,27 @@ public class TemporaryDataCache
      * The size of the cache file part.
      */
     private static final int MAX_CACHE_FILE_SIZE = 1024 * 1024 * 4;
+
+    /**
+     * The largest size a part file can plausibly have: the largest part
+     * this class will write, plus its nonce and authentication tag, plus a
+     * generous allowance for GZIP framing. A 4 MiB part was measured at
+     * 4,195,637 bytes on disk, about 1.3 KiB of overhead, so 64 KiB of
+     * headroom is ample.
+     *
+     * <p>A part file is read into memory in full in order to authenticate
+     * it, so its size must be bounded before the read rather than trusted.
+     * The threat model for this class includes somebody with write access
+     * to the spool directory, and an unbounded read of a file they control
+     * would raise {@link OutOfMemoryError} -- an {@link Error}, not an
+     * {@link java.io.IOException}, so it would escape callers and break the
+     * guarantee that a reader gets either a whole part or an
+     * {@code IOException}. A file larger than {@link Integer#MAX_VALUE}
+     * bytes would do so regardless of how much heap were available.
+     */
+    private static final int MAX_PART_LENGTH
+        = MAX_CACHE_FILE_SIZE + NONCE_LENGTH + (TAG_LENGTH_BITS / 8)
+          + (64 * 1024);
 
     /**
      * The default prefix to use for the file parts.
@@ -127,10 +179,6 @@ public class TemporaryDataCache
      * Flag indicating if this instance has had its backing files deleted.
      */
     private boolean deleted;
-
-    /**
-     * The generated initialization vector for this instance.
-     */
 
     /**
      * The generated AES key for this instance.
@@ -589,11 +637,15 @@ public class TemporaryDataCache
                     byte[] nonce = new byte[NONCE_LENGTH];
                     PRNG.nextBytes(nonce);
 
+                    // establish the offset first: it is bound into the
+                    // authentication tag below, so it must be this part's
+                    // offset and not the previous part's
+                    this.currentOffset = this.totalWriteCount;
+
                     Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
                     cipher.init(Cipher.ENCRYPT_MODE, owner.keySpec,
                                 new GCMParameterSpec(TAG_LENGTH_BITS, nonce));
-
-                    this.currentOffset = this.totalWriteCount;
+                    cipher.updateAAD(partAAD(this.currentOffset));
                     this.currentWriteCount = 0;
                     this.lastWriteTime = System.nanoTime();
                     this.currentFile = new File(directory, fileName);
@@ -794,6 +846,24 @@ public class TemporaryDataCache
         }
     }
 
+    /**
+     * Builds the additional authenticated data (AAD) that binds a part file
+     * to its position in the cached stream. The offset is not stored on
+     * disk; it is mixed into the GCM authentication tag, and the reader
+     * supplies the offset it expects from its own in-memory record of the
+     * parts. A part file that is swapped with another, duplicated or
+     * replayed at a different position therefore fails tag verification
+     * rather than decrypting cleanly at the wrong offset.
+     *
+     * @param offset The offset of the part within the cached stream.
+     *
+     * @return The additional authenticated data for that offset.
+     */
+    private static byte[] partAAD(long offset)
+    {
+        return ByteBuffer.allocate(Long.BYTES).putLong(offset).array();
+    }
+
     private static class CacheFilePart implements Comparable<CacheFilePart>
     {
         private final File file;
@@ -898,6 +968,7 @@ public class TemporaryDataCache
             while (remainingSkip > 0L) {
                 // advance to the next file if necessary
                 while (this.currentFilePart == null) {
+                    CacheFilePart part = null;
                     synchronized (owner.fileParts) {
                         if (owner.isDeleted()) {
                             this.closeInputStream();
@@ -906,7 +977,8 @@ public class TemporaryDataCache
                         } else if (owner.fileParts.size()
                                    > this.currentFileIndex)
                         {
-                            this.attachStream();
+                            // fetch under the monitor, attach outside it
+                            part = owner.fileParts.get(this.currentFileIndex);
                         } else if (owner.isAppending()) {
                             // data is still be appended -- so wait for it
                             try {
@@ -921,6 +993,8 @@ public class TemporaryDataCache
                             return totalSkipped;
                         }
                     }
+
+                    if (part != null) this.attachStream(part);
                 }
 
                 // check if the remaining number of bytes in the file is less
@@ -960,100 +1034,173 @@ public class TemporaryDataCache
         }
 
         /**
-         * Reads the nonce prefix from the head of a part file and returns a
-         * {@link Cipher} initialized to decrypt the remainder of that stream.
-         * The nonce is per-part, so it must come from
-         * the file rather than from any shared field.
+         * Reads a part file and returns its decrypted contents.
+         *
+         * <p>The whole part is decrypted in a single {@code doFinal} call
+         * rather than streamed through a {@link
+         * javax.crypto.CipherInputStream}. That is deliberate: it is the
+         * only way to guarantee the authentication tag is checked before
+         * any plaintext is handed to the caller.</p>
+         *
+         * <p>A streaming decrypt verifies the tag only when it reaches the
+         * end of the message. This reader stops after {@link
+         * CacheFilePart#length} bytes and would never reach it, so with a
+         * provider that releases plaintext from {@code update} -- which
+         * the JCE permits, and which BouncyCastle does -- a tampered part
+         * would be served to the caller intact and unchecked. Decrypting
+         * in one call makes verification a property of this class rather
+         * than of whichever provider happens to be registered first.</p>
          *
          * @param owner The owning {@link TemporaryDataCache}.
-         * @param stream The part-file stream, positioned at its start.
+         * @param part The part to decrypt.
          *
-         * @return The initialized {@link Cipher}.
+         * @return The decrypted (still GZIP-compressed) contents.
          *
-         * @throws IOException If the part file is too short to hold a nonce.
+         * @throws IOException If the part file is too short to hold a
+         *                     nonce, or cannot be read.
+         *
+         * @throws GeneralSecurityException If decryption fails, including
+         *                                  a failed authentication tag.
          */
-        private Cipher decryptCipher(TemporaryDataCache owner,
-                                     InputStream       stream)
+        private byte[] decryptPart(TemporaryDataCache owner,
+                                   CacheFilePart      part)
             throws IOException, GeneralSecurityException
         {
-            byte[] nonce = stream.readNBytes(NONCE_LENGTH);
-            if (nonce.length < NONCE_LENGTH) {
-                throw new IOException(
-                    "Temporary file part is truncated: expected a "
-                    + NONCE_LENGTH + "-byte nonce prefix, but found only "
-                    + nonce.length + " byte(s).");
+            // Read at most one byte more than a part can plausibly be, so
+            // that an oversized file is rejected rather than slurped. The
+            // bound is applied to the read itself rather than to a prior
+            // size check, which would leave the file free to grow in
+            // between.
+            byte[] encrypted = null;
+            try (InputStream input
+                     = Files.newInputStream(part.file.toPath()))
+            {
+                encrypted = input.readNBytes(MAX_PART_LENGTH + 1);
             }
+
+            if (encrypted.length > MAX_PART_LENGTH) {
+                throw new IOException(
+                    "Temporary file part is implausibly large: no part "
+                    + "written by this class exceeds " + MAX_PART_LENGTH
+                    + " bytes, but this one has at least "
+                    + encrypted.length + ".");
+            }
+
+            if (encrypted.length < MIN_PART_LENGTH) {
+                throw new IOException(
+                    "Temporary file part is truncated: expected at least "
+                    + MIN_PART_LENGTH + " bytes for a " + NONCE_LENGTH
+                    + "-byte nonce prefix and a " + (TAG_LENGTH_BITS / 8)
+                    + "-byte authentication tag, but found only "
+                    + encrypted.length + " byte(s).");
+            }
+
             Cipher cipher = Cipher.getInstance(CIPHER_ALGORITHM);
-            cipher.init(Cipher.DECRYPT_MODE, owner.keySpec,
-                        new GCMParameterSpec(TAG_LENGTH_BITS, nonce));
-            return cipher;
+            cipher.init(
+                Cipher.DECRYPT_MODE,
+                owner.keySpec,
+                new GCMParameterSpec(TAG_LENGTH_BITS,
+                                     Arrays.copyOf(encrypted, NONCE_LENGTH)));
+            cipher.updateAAD(partAAD(part.offset));
+
+            try {
+                return cipher.doFinal(encrypted,
+                                      NONCE_LENGTH,
+                                      encrypted.length - NONCE_LENGTH);
+            } catch (ProviderException e) {
+                // a malformed message is not always reported as a checked
+                // AEADBadTagException -- see MIN_PART_LENGTH
+                throw new IOException(
+                    "Temporary file part is corrupt or truncated.", e);
+            }
         }
 
-        private void attachStream()
+        /**
+         * Logs a preview of a decrypted part's contents. The already
+         * decrypted bytes are reused rather than decrypting the part a
+         * second time.
+         *
+         * @param part The part being previewed.
+         * @param decrypted The decrypted contents of that part.
+         *
+         * @throws IOException If the contents cannot be decoded.
+         */
+        private void logDebugPreview(CacheFilePart part, byte[] decrypted)
             throws IOException
         {
-            try {
-                TemporaryDataCache owner = TemporaryDataCache.this;
-
-                synchronized (owner.fileParts) {
-                    this.currentFilePart
-                        = owner.fileParts.get(this.currentFileIndex);
-
-                    // verify before releasing any of this part's plaintext
-
-                    // dump the contents of the file part
-                    if (isDebugLogging()) {
-                        File filePart = this.currentFilePart.file;
-                        try (FileInputStream fis
-                                 = new FileInputStream(filePart);
-                             CipherInputStream cis = new CipherInputStream(
-                                 fis, decryptCipher(owner, fis));
-                             GZIPInputStream gis = new GZIPInputStream(cis);
-                             InputStreamReader isr
-                                 = new InputStreamReader(gis, UTF_8))
-                        {
-                            char[] buffer = new char[2048];
-                            StringBuilder sb = new StringBuilder();
-                            for (int readCount = isr.read(buffer);
-                                 readCount >= 0;
-                                 readCount = isr.read(buffer))
-                            {
-                                sb.append(buffer, 0, readCount);
-                                if (sb.length() >= buffer.length * 2) break;
-                            }
-                            boolean truncated = (isr.read() >= 0);
-
-                            logDebug(
-                                "Reading file part " + this.currentFileIndex
-                                + ": " + filePart,
-                                (truncated ? "CONTENTS:" : "PREVIEW"),
-                                "-------------------------------------",
-                                sb.toString(),
-                                "-------------------------------------");
-                        }
-                    }
-
-                    this.currentIS = new BufferedInputStream(
-                        new FileInputStream(this.currentFilePart.file), 8192);
-
-                    try {
-                        Cipher cipher = decryptCipher(owner, this.currentIS);
-                        this.currentIS
-                            = new CipherInputStream(this.currentIS, cipher);
-                        this.currentIS = new GZIPInputStream(this.currentIS);
-                    } catch (IOException e) {
-                        this.currentIS.close();
-                        this.currentIS = null;
-                        throw e;
-                    } catch (Exception e) {
-                        this.currentIS.close();
-                        this.currentIS = null;
-                        throw new IOException(e);
-                    }
-
-                    this.currentOffset = 0L;
+            StringBuilder sb = new StringBuilder();
+            boolean truncated;
+            try (InputStream bis = new ByteArrayInputStream(decrypted);
+                 GZIPInputStream gis = new GZIPInputStream(bis);
+                 InputStreamReader isr = new InputStreamReader(gis, UTF_8))
+            {
+                char[] buffer = new char[2048];
+                for (int readCount = isr.read(buffer);
+                     readCount >= 0;
+                     readCount = isr.read(buffer))
+                {
+                    sb.append(buffer, 0, readCount);
+                    if (sb.length() >= buffer.length * 2) break;
                 }
+                truncated = (isr.read() >= 0);
+            }
+
+            logDebug(
+                "Reading file part " + this.currentFileIndex + ": "
+                + part.file,
+                (truncated ? "PREVIEW:" : "CONTENTS:"),
+                "-------------------------------------",
+                sb.toString(),
+                "-------------------------------------");
+        }
+
+        /**
+         * Decrypts the specified part and makes it the current one.
+         *
+         * <p>This must be called WITHOUT holding the {@code fileParts}
+         * monitor. The producer acquires that monitor for every byte it
+         * writes, and verifying a part's authentication tag requires
+         * reading and decrypting the part in full, so attaching under it
+         * would stall the producer -- and every other reader, {@code
+         * delete()} and {@code isAppending()} -- for the duration.</p>
+         *
+         * @param part The part to attach, fetched under the monitor by the
+         *             caller.
+         *
+         * @throws IOException If the part cannot be read or decrypted.
+         */
+        private void attachStream(CacheFilePart part)
+            throws IOException
+        {
+            TemporaryDataCache owner = TemporaryDataCache.this;
+            try {
+                byte[] decrypted = decryptPart(owner, part);
+
+                // dump the contents of the file part
+                if (isDebugLogging()) {
+                    this.logDebugPreview(part, decrypted);
+                }
+
+                InputStream stream = new GZIPInputStream(
+                    new ByteArrayInputStream(decrypted));
+
+                // Publish only once every step has succeeded. Assigning
+                // the part before the stream exists would leave a failed
+                // attach looking like a healthy part with a null stream,
+                // and the next read would fail on that rather than
+                // repeating this diagnostic.
+                this.currentIS = stream;
+                this.currentFilePart = part;
+                this.currentOffset = 0L;
             } catch (IOException e) {
+                // Fetching the part and reading it are no longer atomic, so
+                // the backing files may have been deleted in between. Report
+                // that as the deletion it is rather than as a missing file.
+                if (owner.isDeleted()) {
+                    this.closeInputStream();
+                    throw new IOException(
+                        "Cannot read: Backing files deleted", e);
+                }
                 throw e;
             } catch (GeneralSecurityException e) {
                 throw new IOException("Failed decryption of backing file", e);
@@ -1074,7 +1221,6 @@ public class TemporaryDataCache
             // check for EOF
             if (this.eof) return -1;
 
-            String prefix = "" + System.identityHashCode(this) + ": ";
             // check if the current file has bytes left to read
             if (this.currentFilePart == null
                 || ((this.currentFilePart.length - this.currentOffset) <= 0L))
@@ -1086,6 +1232,7 @@ public class TemporaryDataCache
 
                 // ensure the current file is set
                 while (this.currentFilePart == null) {
+                    CacheFilePart part = null;
                     synchronized (owner.fileParts) {
                         if (owner.isDeleted()) {
                             this.closeInputStream();
@@ -1094,11 +1241,11 @@ public class TemporaryDataCache
                         } else if (owner.fileParts.size()
                                    > this.currentFileIndex)
                         {
-                            this.attachStream();
+                            // fetch under the monitor, attach outside it
+                            part = owner.fileParts.get(this.currentFileIndex);
                         } else if (owner.isAppending()) {
                             // data is still be appended -- so wait for it
                             try {
-                                long start = System.currentTimeMillis();
                                 owner.fileParts.wait(5000L);
                             } catch (InterruptedException e) {
                                 throw new IOException(
@@ -1114,6 +1261,8 @@ public class TemporaryDataCache
                             return -1;  // EOF
                         }
                     }
+
+                    if (part != null) this.attachStream(part);
                 }
             }
 
