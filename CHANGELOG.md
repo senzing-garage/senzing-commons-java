@@ -8,6 +8,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.5] - 2026-12-10
+
+Bug-fix release. One defect, a race in `AsyncWorkerPool` that could hang
+`close()` forever. SemVer PATCH: no public API change.
+
+### Fixed
+
+- `AsyncWorkerPool.close()` could hang indefinitely. The worker thread decided
+  whether to keep running from a condition assembled outside any monitor:
+
+  ```java
+  while (this.isBusy() || (!this.isComplete() && !pool.isClosed()))
+  ```
+
+  Each of those three reads is individually synchronized and individually
+  correct, but nothing holds a lock across all three, so the loop could act on
+  a combination that was never true at any single instant. A task submitted
+  between two of the reads was lost: the worker saw `isBusy()` as false, a
+  caller then enlisted a task and closed the pool, and the stale third read
+  ended the loop. The thread exited holding a task nobody would ever run, and
+  `close()` waited on it forever through an unbounded
+  `while (isBusy()) wait(2000L)`.
+
+  The decision to stop is now made inside the worker's own monitor, atomically
+  with the `currentTask` and `complete` reads it depends on, so a task enlisted
+  concurrently is always seen and always run. The pool's closed flag is
+  deliberately no longer consulted there: it is guarded by a different monitor,
+  which `execute()` already holds while enlisting, so reading it from inside
+  the worker's monitor would invert that lock order. It is also redundant,
+  because `close()` retires every worker.
+
+  Reproduced on a plain JVM with no agent — hangs at iteration 34,329 and
+  189,136 of construct/execute/execute/close — and verified fixed over
+  1,000,000 iterations of the same shape plus four other pool and task shapes.
+  [#264](https://github.com/senzing-garage/senzing-commons-java/issues/264).
+
+### Changed
+
+- `AsyncWorkerPool.close()` now documents what it waits for. It blocks until
+  every task already handed to `execute()` has finished, so a task that never
+  returns blocks it indefinitely. That is deliberate — a worker cannot be
+  stopped safely from outside, and abandoning it would leak the thread and
+  discard the result — and is distinct from the defect above, which was waiting
+  on a task that had never started.
+
 ### Added
 
 - Maven CI on Linux and macOS: the full suite on Java 17 and 21, plus a
