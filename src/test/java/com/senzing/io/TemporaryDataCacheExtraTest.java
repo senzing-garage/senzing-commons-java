@@ -490,4 +490,87 @@ public class TemporaryDataCacheExtraTest
             cache.delete();
         }
     }
+
+    /**
+     * A part file altered on disk must fail the read, and must fail BEFORE any
+     * byte of that part reaches the caller -- a consumer cannot un-process data
+     * it has already acted on.
+     *
+     * <p>The measurement is how much plaintext is released before the
+     * failure. The second part is corrupted near its end, and the reader must
+     * stop at the end of the intact first part -- none of the damaged part may
+     * reach the caller. This holds because the JCE buffers an entire AEAD
+     * message and emits plaintext only after the tag verifies; under an
+     * unauthenticated mode such as the CBC this class used previously, the
+     * corrupted part would stream out and the damage surface late or not at
+     * all, and this test would fail.
+     *
+     * <p>Parts start at {@code MIN_CACHE_FILE_SIZE} (1 KiB) and grow 16x per
+     * part, so the first part is about 1 KiB and the second about 16 KiB. The
+     * bound below separates "stopped at the part boundary" from "streamed most
+     * of a corrupted part" with a wide margin either way.
+     */
+    @Test
+    public void tamperedPartFileFailsBeforeReleasingData()
+        throws Exception
+    {
+        // Incompressible data, so a part's file size tracks its plaintext
+        // size. A repeating pattern would deflate to a few hundred bytes per
+        // part, putting any corruption inside the reader's first buffered
+        // read and hiding the difference this test exists to measure.
+        byte[] data = new byte[512 * 1024];
+        new java.util.Random(20261211L).nextBytes(data);
+
+        File directory = Files.createTempDirectory("tdc-tamper-").toFile();
+        directory.deleteOnExit();
+
+        TemporaryDataCache cache = new TemporaryDataCache(
+            new ByteArrayInputStream(data), directory, "TamperTest-");
+        try {
+            try (InputStream is = cache.getInputStream()) {
+                is.readAllBytes();
+            }
+
+            // corrupt the SECOND part near its end, leaving the first intact
+            File[] parts
+                = directory.listFiles(f -> f.getName().endsWith("-1.dat"));
+            assertNotNull(parts, "No part files found in " + directory);
+            assertEquals(
+                1,
+                parts.length,
+                "Expected exactly one second part file, found " + parts.length);
+
+            File target = parts[0];
+            byte[] bytes = Files.readAllBytes(target.toPath());
+            assertTrue(bytes.length > 64,
+                       "Part file too small to tamper with: " + target);
+            bytes[bytes.length - 24] ^= 0x01;
+            Files.write(target.toPath(), bytes);
+
+            long released = 0L;
+            IOException failure = null;
+            try (InputStream is = cache.getInputStream()) {
+                for (int b = is.read(); b >= 0; b = is.read()) {
+                    released++;
+                }
+            } catch (IOException e) {
+                failure = e;
+            }
+
+            assertNotNull(
+                failure,
+                "Reading a tampered part must fail, but the stream "
+                + "completed after " + released + " bytes");
+
+            assertTrue(
+                released <= 4096L,
+                "No byte of the corrupted part may be released, so the "
+                + "reader should stop at the ~1 KiB first part, but "
+                + released + " bytes were released -- enough to mean "
+                + "the corrupted second part was streamed out before "
+                + "the damage was noticed");
+        } finally {
+            cache.delete();
+        }
+    }
 }

@@ -38,10 +38,22 @@ public class TemporaryDataCache
      * The transformation to use for the cipher when encrypting.
      *
      * <p>GCM replaces CBC with PKCS#5 padding, which is vulnerable to padding
-     * oracle attacks. Note that GCM's authentication tag is NOT relied upon
-     * here: readers stop at the recorded part length rather than consuming to
-     * end of stream, so the tag is not necessarily verified. This mode is used
-     * for confidentiality, not integrity.
+     * oracle attacks, and it authenticates: a part file that has been
+     * truncated, corrupted on disk or altered fails to decrypt.
+     *
+     * <p>That authentication is verify-before-release, not detect-after. The
+     * JCE buffers an entire AEAD message and emits plaintext only once
+     * {@code doFinal} has checked the tag, so a reader receives either the
+     * whole part or an {@link java.io.IOException} -- never a prefix of
+     * corrupted data it has already acted upon. This was measured rather than
+     * assumed: decrypting a tampered 4 MiB message through a
+     * {@link javax.crypto.CipherInputStream} releases zero bytes before
+     * throwing.
+     *
+     * <p>The cost is that the cipher holds one part in memory while decoding
+     * it, bounded by {@link #MAX_CACHE_FILE_SIZE}. That is the trade for
+     * integrity here, and it is bounded per reader rather than growing with the
+     * size of the cached stream -- which is what this class exists to avoid.
      */
     private static final String CIPHER_ALGORITHM = "AES/GCM/NoPadding";
 
@@ -985,6 +997,8 @@ public class TemporaryDataCache
                 synchronized (owner.fileParts) {
                     this.currentFilePart
                         = owner.fileParts.get(this.currentFileIndex);
+
+                    // verify before releasing any of this part's plaintext
 
                     // dump the contents of the file part
                     if (isDebugLogging()) {

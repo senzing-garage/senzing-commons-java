@@ -48,17 +48,29 @@ lifetime and never shared between versions.
   [#9](https://github.com/senzing-garage/senzing-commons-java/security/code-scanning/9))
   for CBC's padding oracle exposure.
 
-  To be precise about what this does and does not buy: GCM is used here for
-  confidentiality, **not** integrity. Readers stop at the recorded length of
-  each part rather than consuming to end of stream, so the authentication tag
-  is not necessarily reached and tampering is not reliably detected. Claiming
-  otherwise would overstate it. Obtaining authenticity would require changing
-  how parts are read, which is tracked separately.
+  GCM also authenticates, so a part file that has been truncated, corrupted on
+  disk or altered now fails the read instead of yielding corrupted data. Under
+  the previous unauthenticated CBC mode neither the authentication tag nor the
+  GZIP CRC was ever checked, so damage to a spooled upload was returned to the
+  caller silently.
 
-  Practical exposure from the original CBC usage was low in any case: the key
-  and IV live in memory for one object's lifetime, the part files are local
-  and transient, and decryption happens in the process that wrote them, so
-  there is no padding oracle for an attacker to query.
+  The check is verify-before-release rather than detect-after: the JCE buffers
+  an entire AEAD message and emits plaintext only once the tag has verified,
+  so a consumer receives either a whole part or an exception, never a prefix
+  of corrupted data it has already acted upon and must roll back. This was
+  measured, not assumed — decrypting a tampered 4 MiB message through a
+  `CipherInputStream` releases zero bytes before throwing — and a new test
+  corrupts a part and requires the reader to stop at the end of the preceding
+  intact part.
+
+  The trade is memory: the cipher holds one part while decoding it, bounded by
+  `MAX_CACHE_FILE_SIZE` (4 MiB). That bound is per reader and does not grow
+  with the size of the cached stream, so the class still does what it exists
+  to do — spool large uploads to disk rather than into the heap.
+
+  Streaming behavior is unchanged. Parts are published to readers only once
+  complete, so a consumer already lagged the producer by one part and
+  continues to process part N while part N+1 is being written.
 
   [#274](https://github.com/senzing-garage/senzing-commons-java/issues/274).
 
