@@ -16,6 +16,7 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
@@ -940,6 +941,42 @@ public class JsonUtilitiesExtraTest
     // -------------------------------------------------------------------
     // iniToJson
     // -------------------------------------------------------------------
+
+    /**
+     * {@code iniToJson} must read its file as UTF-8 rather than as whatever
+     * the platform default happens to be. This project targets Java 17, where
+     * the default charset is still derived from the locale -- JEP 400 made it
+     * UTF-8 only from Java 18 -- so a {@code FileReader} here misreads
+     * non-ASCII content on a machine whose locale is not UTF-8.
+     *
+     * <p>Note this test does not discriminate on a JVM whose default charset
+     * is already UTF-8, as CI's is: it passes there either way. It locks the
+     * contract rather than proving the fix, and would fail on a non-UTF-8
+     * locale if the reader ever reverted to the platform default.
+     */
+    @Test
+    public void iniToJsonReadsContentAsUtf8()
+        throws Exception
+    {
+        File iniFile = File.createTempFile("utf8-", ".ini");
+        iniFile.deleteOnExit();
+
+        // Built from code points rather than written as escapes so the
+        // literal stays plain ASCII in the source. These characters
+        // only round-trip when the file is read as UTF-8.
+        String accented
+            = "value" + ((char) 0x00E9) + ((char) 0x00FC) + ((char) 0x00EF);
+        Files.writeString(iniFile.toPath(),
+                          "[PIPELINE]\nCITY = " + accented + "\n",
+                          StandardCharsets.UTF_8);
+
+        JsonObject json = iniToJson(iniFile);
+
+        assertTrue(
+            json.toString().contains(accented),
+            "iniToJson must preserve non-ASCII content read as UTF-8, "
+            + "but produced: " + json);
+    }
 
     @Test
     public void iniToJsonNullFileThrows()

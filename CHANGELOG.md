@@ -74,6 +74,16 @@ lifetime and never shared between versions.
 
   [#274](https://github.com/senzing-garage/senzing-commons-java/issues/274).
 
+- Test dependency bumps. These do **not** propagate to consumers — recorded
+  for `pom.xml` auditability. Net deltas since 4.0.5:
+
+  - `io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8`
+    18.7.0 → 19.0.0.
+  - `io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8`
+    18.7.0 → 19.0.0.
+
+  No runtime dependency changed in this release.
+
 ## [4.0.5] - 2026-12-10
 
 Bug-fix release. One defect, a race in `AsyncWorkerPool` that could hang

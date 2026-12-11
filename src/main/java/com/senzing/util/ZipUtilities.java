@@ -309,9 +309,14 @@ public class ZipUtilities
             name = name.substring(1);
         }
 
-        // make sure the we use a forward separator for the file separator
+        // Make sure we use a forward separator for the file separator. The
+        // ZIP format requires '/' in entry names regardless of platform, so
+        // on Windows the separator has to be translated. String is immutable
+        // and the result was previously discarded, leaving backslashes in
+        // the entry names of archives written on Windows; unzip() below gets
+        // the equivalent assignment right.
         if (File.separatorChar != '/') {
-            name.replace(File.separatorChar, '/');
+            name = name.replace(File.separatorChar, '/');
         }
 
         // check if we have a directory

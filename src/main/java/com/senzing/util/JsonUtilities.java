@@ -10,6 +10,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -3144,7 +3145,14 @@ public class JsonUtilities
         try {
             INIConfiguration ini = new INIConfiguration();
 
-            try (FileReader fileReader = new FileReader(iniFile)) {
+            // Read as UTF-8 rather than the platform default. This project
+            // targets Java 17, where the default charset is still derived
+            // from the locale (JEP 400 made it UTF-8 only in Java 18), so a
+            // FileReader here misreads any non-ASCII content on a machine
+            // whose locale is not UTF-8.
+            try (InputStreamReader fileReader = new InputStreamReader(
+                new FileInputStream(iniFile), StandardCharsets.UTF_8))
+            {
                 ini.read(fileReader);
             }
 
